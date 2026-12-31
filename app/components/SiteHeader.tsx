@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import {
-  IconSun,
-  IconMoon,
+  IconContrast,
   IconGithub,
   IconX,
   IconMenu,
@@ -101,7 +100,7 @@ function ThemeButton() {
       aria-label={dark ? "Switch to light" : "Switch to dark"}
       title={dark ? "Switch to light" : "Switch to dark"}
     >
-      {dark ? <IconSun /> : <IconMoon />}
+      <IconContrast />
     </button>
   );
 }

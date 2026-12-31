@@ -169,23 +169,11 @@ export const IconList = (p: IconProps) => (
   </Stroke>
 );
 
-export const IconSun = (p: IconProps) => (
+/** The design system's own mark for light and dark. */
+export const IconContrast = (p: IconProps) => (
   <Stroke {...p}>
-    <circle cx="12" cy="12" r="4.2" />
-    <path d="M12 2.2v2.1" />
-    <path d="M12 19.7v2.1" />
-    <path d="M4.1 4.1 5.6 5.6" />
-    <path d="m18.4 18.4 1.5 1.5" />
-    <path d="M2.2 12h2.1" />
-    <path d="M19.7 12h2.1" />
-    <path d="M4.1 19.9 5.6 18.4" />
-    <path d="m18.4 5.6 1.5-1.5" />
-  </Stroke>
-);
-
-export const IconMoon = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.6 8.6 0 1 0 10.9 10.9Z" />
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 18a6 6 0 0 0 0-12v12z" />
   </Stroke>
 );
 
