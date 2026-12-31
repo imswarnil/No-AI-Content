@@ -34,12 +34,12 @@ Paste one line of code, and join a public roll of humans who still write by hand
 <div align="center">
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/homepage-light.jpg" alt="Homepage, light theme" /><br/><sub align="center">Homepage — light</sub></td>
-<td width="50%"><img src="docs/screenshots/homepage-dark.jpg" alt="Homepage, dark theme" /><br/><sub>Homepage — dark</sub></td>
+<td width="50%"><img src="docs/screenshots/homepage-light.jpg" alt="Homepage, light theme" /><br/><sub align="center">Home, light</sub></td>
+<td width="50%"><img src="docs/screenshots/homepage-dark.jpg" alt="Homepage, dark theme" /><br/><sub>Home, dark</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/badge-styles.jpg" alt="The nine badge styles" /><br/><sub>Nine badge styles, live preview</sub></td>
-<td width="50%"><img src="docs/screenshots/browse.jpg" alt="Browse page" /><br/><sub>/browse — the public roll</sub></td>
+<td width="50%"><img src="docs/screenshots/badge.jpg" alt="The badge maker" /><br/><sub>/badge: four steps, with the real badge beside them</sub></td>
+<td width="50%"><img src="docs/screenshots/browse.jpg" alt="Browse page" /><br/><sub>/browse: the public roll</sub></td>
 </tr>
 </table>
 </div>
@@ -121,7 +121,13 @@ npm run dev               # → http://localhost:3000
 
 ## 🔌 Embed it
 
-Authors customize the badge on the homepage and copy a one‑line snippet:
+The shortest embed is one line, and it is on the homepage with a copy button:
+
+```html
+<script src="https://nac.imswarnil.com/widget.js" async></script>
+```
+
+To choose a style and add a name, a subject and a place, use the maker at `/badge`. It writes this:
 
 ```html
 <script
@@ -157,7 +163,7 @@ find out what the seal means without leaving your page unexplained.
 It is deliberately **not** a second copy of the story. The button fires a cancelable
 `nac:explain` event on `window`:
 
-- **On nac.imswarnil.com** the page handles it and opens the 16:9 scene player in place.
+- **On nac.imswarnil.com** the page handles it and opens the drawn story in place.
 - **Anywhere else** nothing handles it, so the widget opens the story on the NAC site
   (`/?story=1`) in a new tab.
 
@@ -191,8 +197,9 @@ The rule of thumb: **if a reader deleted the AI's contribution, your post should
 
 | Route | What it does |
 | --- | --- |
-| `/` | Split hero, live badge builder, the 16:9 story player, the pulse, and share grid. |
-| `/browse` | Public roll of human‑written sites — sidebar checkbox filters (category/region with counts), instant search, rich cards (favicon, fetched title & description). **Listings are live‑verified**: a site appears only while the widget is actually found on its homepage (re‑checked daily) or its badge pinged in the last 7 days — remove the widget and the listing disappears. |
+| `/` | The stamp and the line to copy, three steps, the nine styles, why it exists, the rules in short, questions, a one‑question poll. "What is this?" opens the drawn story. |
+| `/badge` | The badge maker: choose a style, make it yours, copy the code, paste it. The real badge stays in view. |
+| `/browse` | Public roll of human‑written sites — search, tags for subject and place with counts, shown as a grid or a list. **Listings are live‑verified**: a site appears only while the widget is actually found on its homepage (re‑checked daily) or its badge pinged in the last 7 days — remove the widget and the listing disappears. |
 | `/manifesto` | The long‑form "why this exists". |
 | `/eligibility` | The allowed / not‑allowed checklist. |
 | `/directory` | Permanent 301 → `/browse` (the page's old URL; old links still work). |
@@ -239,8 +246,8 @@ of people.
 | --- | --- |
 | **Next.js 14** (App Router) + **React 18** + **TypeScript** | The site, the builder, and every API route |
 | **Neon Postgres** (`@neondatabase/serverless`) | The `sites` and `metrics` tables — serverless‑friendly, no connection pool to babysit |
-| **Hand-rolled CSS** (`app/base.css`) | Tokens, type, motion, dark mode — no framework, no runtime, no build step |
-| **Geist · Geist Mono** | One voice for everything; the mono keeps the "typed by a human" texture |
+| **[Swarnil Design System](https://design.imswarnil.com)** (`app/system.css`, a copy) | Tokens, type, layout, parts, light and dark. No web font: the page uses the reader's own typeface |
+| **`app/nac.css`** | What is NAC's own: the seal and its green, the first screen, the badge maker |
 | **Vanilla JS widget** | `public/widget.js` — inline SVG, zero dependencies, ~21 KB |
 | **Web Speech API** | The story player narrates itself — no service, no API key |
 | **Cloudflare Workers** (via `@opennextjs/cloudflare`) | Hosting + deploys |
@@ -249,28 +256,22 @@ of people.
 
 ## 🎨 Design
 
-The CSS is hand‑rolled and token‑first — no framework, no utility classes, no build step beyond
-Next's. Three layers, and they only ever talk downward:
+The look is the [Swarnil Design System](https://design.imswarnil.com): seven greys, the reader's own
+typeface, rows before boxes, one ink button in a view. NAC adds one thing to it, the seal, and the
+seal's green is the only colour on a page.
 
 ```
-app/base.css        tokens + reset + the three primitives (.btn, .card, .chip)
-app/nac-theme.css   the "Ink & Seal" brand layer — overrides ~20 semantic tokens
-app/globals.css     NAC components — consumes tokens only, never raw color
+app/system.css   a copy of the parts this site uses. Never edited by hand
+app/nac.css      NAC's own, on the system's tokens. Outside any @layer, so it wins
 ```
 
-Because components say `var(--accent)` and never `green`, the whole site changes clothes by
-editing one small file. Which is why:
+To take a newer version of the system: `node scripts/sync-design.mjs <folder of the design system>`.
 
-- **Dark mode is free** — the roles change, the components don't know. The nav's toggle just
-  stamps `data-theme` on `<html>`; absent a choice, the OS decides.
-- **One accent, rationed** — the page is near‑monochrome so the seal green carries all the meaning.
-- **Icons are code** — `app/components/icons.tsx` is one stroke grammar (24px grid, 1.8px round
-  stroke) drawing in `currentColor`, so tokens color every icon for free. No emoji, no icon font.
-- **Motion argues** — the scroll figures in `app/components/ScrollArt.tsx` and the story scenes
-  in `scenes.tsx` both use `pathLength="100"`, so one dash rule paces a 20px tick and a 400px
-  wave identically. The machine's marks are hairline and repeating; the human's are drawn once
-  and wander. Everything switches off under `prefers-reduced-motion` — showing the *finished*
-  drawing, never an empty box.
+- **Light and dark** are one stylesheet. The page follows the reader's setting; the button in the bar
+  puts `data-sw-theme` on `<html>` and remembers it.
+- **Icons are code.** `app/components/icons.tsx` draws them in the colour of the words beside them.
+- **Motion is small.** The three figures draw themselves once, when they are seen. With less motion
+  asked for, or with no script, the finished drawing is simply there.
 
 ---
 
@@ -278,28 +279,27 @@ editing one small file. Which is why:
 
 ```
 app/
-  page.tsx              # split hero, builder, pulse, share
-  StoryModal.tsx        # the 16:9 scene player (+ Web Speech narration)
-  components/
-    SiteNav.tsx         # centered nav, search, theme toggle, GitHub star
-    SiteFooter.tsx
-    scenes.tsx          # the five animated SVG story scenes
-    ScrollArt.tsx       # scroll-triggered SVG figures for the statement bands
-    icons.tsx           # the whole icon set, one stroke grammar
-    Pulse.tsx           # visitor count + one-question poll
-    Share.tsx           # 15 share targets, no platform SDKs
-  browse/               # public roll (search + region/category filters)
-  manifesto/            # the long-form why
-  eligibility/          # the rules checklist
-  dashboard/            # operator analytics
+  page.tsx              # the first page
+  badge/                # the badge maker
+  browse/               # the public roll: search, tags, grid or list
+  eligibility/          # the rules (the lists are in lib/rules.ts)
+  manifesto/            # why it exists
+  dashboard/            # the operator's view
+  not-found.tsx
   api/{track,sites,directory,pulse}/route.ts
-  layout.tsx            # SEO metadata + JSON-LD + fonts
-  base.css              # tokens, reset, primitives — the foundation
-  nac-theme.css         # "Ink & Seal" — token overrides only
-  globals.css           # NAC components — semantic tokens only
-  icon.svg              # favicon (the seal)
-lib/db.ts               # Neon Postgres + schema
+  layout.tsx            # SEO metadata, JSON-LD, the theme before first paint
+  system.css            # copied from the design system
+  nac.css               # NAC's own
+  components/
+    SiteHeader.tsx, SiteFooter.tsx
+    Snippet.tsx         # the code window and its copy button
+    WidgetPreview.tsx   # runs the real widget.js for a preview
+    StoryButton.tsx, StoryCanvas.tsx   # the drawn story behind "What is this?"
+    scenes.tsx, Figure.tsx             # the three figures on the first page
+    Pulse.tsx, Share.tsx, icons.tsx
+lib/                    # database, badge styles, rules, taxonomy
 public/widget.js        # the embeddable stamp (self-contained)
+scripts/sync-design.mjs # copies the design system's parts
 docs/                   # README assets
 ```
 
@@ -324,6 +324,7 @@ submitting.
 
 ## 📄 License
 
-[MIT](./LICENSE) © Swarnil Singhai
+[MIT](./LICENSE) © Swarnil Singhai. `app/system.css` is a copy of the Swarnil Design System and keeps its own
+licence: for another look, replace it and keep the class names, or write your own.
 
 <div align="center"><sub>Built for humans who still write by hand.</sub></div>

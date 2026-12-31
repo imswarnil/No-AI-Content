@@ -3,32 +3,40 @@
 import { useEffect, useRef } from "react";
 import type { Style } from "@/lib/badge";
 
-/** Renders the real widget.js into an isolated node for preview. */
+/* widget.js adds its one <style> the first time it runs and colours it for the
+   theme of that badge. When a preview changes theme, the old one has to go so
+   the next badge brings its own. Real embeds never change theme. */
+let lastTheme = "";
+
+/** Renders the real widget.js into an isolated node, from this page's origin. */
 export default function WidgetPreview({
-  origin,
   style,
   theme,
-  author,
+  author = "",
   message,
+  size,
 }: {
-  origin: string;
   style: Style;
-  theme: string;
-  author: string;
+  theme: string | null;
+  author?: string;
   message: string;
+  size?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = ref.current;
-    if (!host || !origin) return;
+    if (!host || !theme) return;
+    if (lastTheme !== theme) document.getElementById("nac-anim")?.remove();
+    lastTheme = theme;
     host.innerHTML = "";
     const s = document.createElement("script");
-    s.src = `${origin}/widget.js`;
+    s.src = `${window.location.origin}/widget.js`;
     if (author) s.setAttribute("data-author", author);
     s.setAttribute("data-message", message);
     s.setAttribute("data-style", style);
     s.setAttribute("data-theme", theme);
+    if (size) s.setAttribute("data-size", String(size));
     host.appendChild(s);
-  }, [origin, style, theme, author, message]);
-  return <div ref={ref} className="widget-host" />;
+  }, [style, theme, author, message, size]);
+  return <div ref={ref} className="nac-widget" />;
 }

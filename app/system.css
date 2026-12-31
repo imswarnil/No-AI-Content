@@ -1,0 +1,1193 @@
+/* Copied from the Swarnil Design System 0.4.2 (29 December 2026), https://design.imswarnil.com
+   Copyright (c) 2026 Swarnil Singhai. Used here by its owner; it keeps its own licence and is not
+   covered by this repository's MIT licence. Do not edit: run scripts/sync-design.mjs instead.
+   Parts: bar, btn, choice, code, cta, empty, field, fold, foot, form, hero, icon, link, lost, mark, meter, note, prose, row, share, stat, steps, table, tag. */
+
+/* Swarnil Design System 0.4.2. As simple as it can be. https://design.imswarnil.com */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+
+@layer sw.tokens {
+	:root {
+		color-scheme: light dark;
+
+		/* Colour. Seven greys. Each has a light value and a dark one, and a page asks for a colour by what it is for, never by what it looks like. */
+		--sw-bg: light-dark(#ffffff, #0d0d0e);
+		--sw-ink: light-dark(#111112, #f4f4f5);
+		--sw-ink-2: light-dark(#52535a, #a9aab1);
+		--sw-ink-3: light-dark(#6e6f76, #85868d);
+		--sw-line: light-dark(#e8e8eb, #26262a);
+		--sw-soft: light-dark(#f4f4f5, #17171a);
+		--sw-soft-2: light-dark(#eaeaec, #202024);
+
+		/* On a picture. A photograph does not change with the theme, so what sits on one does not either. */
+		--sw-on-media: #ffffff;
+		--sw-on-media-2: rgb(255 255 255 / 0.72);
+		--sw-media-ink: #111112;
+		--sw-scrim: rgb(0 0 0 / 0.5);
+
+		/* Code. The one place with colour, because in code the colour is information. It is always set dark, in the colours of VS Code's default dark theme, whichever way the page is set. */
+		--sw-code-bg: #1e1e1e;
+		--sw-code-ink: #d4d4d4;
+		--sw-code-dim: #858585;
+		--sw-code-bar: #252526;
+		--sw-code-pick: #264f78;
+		--sw-code-c: #6a9955;
+		--sw-code-s: #ce9178;
+		--sw-code-n: #b5cea8;
+		--sw-code-k: #569cd6;
+		--sw-code-x: #c586c0;
+		--sw-code-f: #dcdcaa;
+		--sw-code-t: #4ec9b0;
+		--sw-code-o: #4fc1ff;
+		--sw-code-v: #9cdcfe;
+		--sw-code-l: #d7ba7d;
+		--sw-code-p: #8a8a8a;
+
+		/* Type. One typeface, and it is the reader's own: no font file is ever fetched. Nine sizes, named for what they set. */
+		--sw-font: ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
+		--sw-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+		--sw-size-caption: 0.75rem;
+		--sw-size-small: 0.8125rem;
+		--sw-size-ui: 0.9375rem;
+		--sw-size-body: 1.0625rem;
+		--sw-size-h3: 1.1875rem;
+		--sw-size-lead: 1.3125rem;
+		--sw-size-h2: 1.5rem;
+		--sw-size-h1: clamp(2rem, 1.45rem + 2.2vw, 2.75rem);
+		--sw-size-display: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem);
+		--sw-weight-body: 400;
+		--sw-weight-strong: 600;
+		--sw-weight-title: 700;
+		--sw-weight-mark: 800;
+		--sw-leading-title: 1.1;
+		--sw-leading-ui: 1.35;
+		--sw-leading-body: 1.55;
+		--sw-tracking-title: -0.035em;
+		--sw-stretch-mark: 100%;
+
+		/* Space. Nine steps on a base of four pixels. The distance between two things says how much they have to do with each other. */
+		--sw-space-1: 0.25rem;
+		--sw-space-2: 0.5rem;
+		--sw-space-3: 0.75rem;
+		--sw-space-4: 1rem;
+		--sw-space-5: 1.5rem;
+		--sw-space-6: 2rem;
+		--sw-space-7: 3rem;
+		--sw-space-8: 4.5rem;
+		--sw-space-9: 7rem;
+
+		/* Measure. The few widths and heights a page is cut to. */
+		--sw-measure: 43rem;
+		--sw-rail: 18.75rem;
+		--sw-side: 15rem;
+		--sw-side-slim: 4rem;
+		--sw-wrap: 76rem;
+		--sw-wrap-wide: 104rem;
+		--sw-gap: 1.5rem;
+		--sw-pad: clamp(1.25rem, 4vw, 2rem);
+		--sw-bar: 4.25rem;
+		--sw-control: 2.5rem;
+		--sw-control-sm: 2rem;
+		--sw-icon: 1.125rem;
+		--sw-icon-lg: 1.5rem;
+
+		/* Shape. Three corners and a pill, one hairline, one ring for the keyboard, and one shadow for the few things that float. */
+		--sw-radius-1: 0.375rem;
+		--sw-radius-2: 0.875rem;
+		--sw-radius-3: 1.25rem;
+		--sw-radius-pill: 999px;
+		--sw-line-width: 1px;
+		--sw-ring: 2px;
+		--sw-ring-gap: 3px;
+		--sw-float: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.2);
+
+		/* Motion. Five lengths and six curves. On a page things answer quickly and arrive gently; on video everything is counted in beats of seven tenths of a second. */
+		--sw-time-1: 0.1s;
+		--sw-time-2: 0.16s;
+		--sw-time-3: 0.24s;
+		--sw-time-4: 0.4s;
+		--sw-time-5: 0.7s;
+		--sw-beat: 0.08s;
+		--sw-hold: 4s;
+		--sw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+		--sw-ease-leave: cubic-bezier(0.5, 0, 0.9, 0.4);
+		--sw-ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+		--sw-ease-cross: cubic-bezier(0.65, 0, 0.35, 1);
+		--sw-ease-over: cubic-bezier(0.34, 1.56, 0.64, 1);
+		--sw-ease-spring: linear(0, 0.061 3%, 0.21 6%, 0.403 9%, 0.604 12%, 0.816 15.5%, 1 19.5%, 1.121 24%, 1.163 29.3%, 1.131 35%, 1.067 41%, 1.012 47%, 0.981 53%, 0.973 58.5%, 0.98 65%, 0.994 73%, 1.002 81%, 1.004 87.8%, 1.003 94%, 1);
+		--sw-shift-1: 0.5rem;
+		--sw-shift-2: 2.5rem;
+		--sw-blur: 0.75rem;
+
+		/* Layers. Four heights above the page, and nothing in between. */
+		--sw-z-bar: 10;
+		--sw-z-menu: 20;
+		--sw-z-dialog: 30;
+		--sw-z-top: 40;
+	}
+}
+
+/* The ground everything stands on: a small reset, the page, the type roles, the ring for the
+   keyboard. Nothing here has a look of its own beyond the tokens. */
+@layer sw.base {
+	*, *::before, *::after { box-sizing: border-box; }
+	html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--sw-bar) + var(--sw-space-6)); }
+	body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font: var(--sw-weight-body) var(--sw-size-body) / var(--sw-leading-body) var(--sw-font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+	h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote, pre { margin: 0; }
+	h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+	ol, ul { padding: 0; list-style: none; }
+	a { color: inherit; text-decoration: none; }
+	/* a rule drawn by the page is the hairline, wherever it stands: in a column, in a grid, between two rows */
+	hr { align-self: stretch; justify-self: stretch; height: 0; margin: 0; border: 0; border-top: var(--sw-line-width) solid var(--sw-line); }
+	img, svg, video { display: block; }
+	img, video { max-width: 100%; height: auto; }
+	button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+	button { padding: 0; border: 0; background: none; cursor: pointer; }
+	table { border-collapse: collapse; }
+	[hidden] { display: none !important; }
+
+	/* the keyboard's place on the page: one ring, the colour of the words, a little air round it */
+	:focus-visible { outline: var(--sw-ring) solid var(--sw-ink); outline-offset: var(--sw-ring-gap); border-radius: var(--sw-radius-1); }
+	::selection { background: color-mix(in srgb, var(--sw-ink) 16%, transparent); }
+
+	/* a theme can be forced on a page or on any part of one; with neither, the reader's own setting decides */
+	[data-sw-theme='light'] { color-scheme: light; }
+	[data-sw-theme='dark'] { color-scheme: dark; }
+	[data-sw-theme] { background: var(--sw-bg); color: var(--sw-ink); }
+
+	/* ---- the type roles. A role is a size, a weight and a leading that belong together. */
+	.sw-display { font-size: var(--sw-size-display); font-weight: var(--sw-weight-title); line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+	.sw-h1 { font-size: var(--sw-size-h1); font-weight: var(--sw-weight-title); line-height: var(--sw-leading-title); letter-spacing: var(--sw-tracking-title); text-wrap: balance; }
+	.sw-h2 { font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
+	.sw-h3 { font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.015em; }
+	.sw-lead { font-size: var(--sw-size-lead); line-height: 1.45; letter-spacing: -0.01em; color: var(--sw-ink-2); text-wrap: pretty; }
+	.sw-body { font-size: var(--sw-size-body); line-height: var(--sw-leading-body); }
+	.sw-ui { font-size: var(--sw-size-ui); line-height: var(--sw-leading-ui); }
+	.sw-small { font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+	.sw-caption { font-size: var(--sw-size-caption); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+	.sw-strong { font-weight: var(--sw-weight-strong); color: var(--sw-ink); }
+	.sw-quiet { color: var(--sw-ink-2); }
+	.sw-mono { font-family: var(--sw-mono); font-size: 0.9375em; }
+	.sw-num { font-variant-numeric: tabular-nums; }
+}
+
+/* How a page is cut. A page is a wrap; inside it either one column of text, or text with a rail
+   beside it; and a handful of ways to set things in a row or a stack. Nothing here has a colour. */
+@layer sw.layout {
+	/* the page: as wide as the window lets it be, up to the page's width, with the same air each side */
+	.sw-wrap { width: min(100% - 2 * var(--sw-pad), var(--sw-wrap)); margin-inline: auto; }
+	.sw-wrap-wide { --sw-wrap: var(--sw-wrap-wide); }
+	/* one column of running text, centred */
+	.sw-col { width: min(100% - 2 * var(--sw-pad), var(--sw-measure)); margin-inline: auto; }
+	.sw-wrap .sw-col, .sw-split .sw-col { width: min(100%, var(--sw-measure)); }
+
+	/* text with a rail beside it: exactly the text, a gap and the rail, centred. No space is left over,
+	   because the pair is cut to its own width and not to the page's. */
+	.sw-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-7) var(--sw-space-8); width: min(100% - 2 * var(--sw-pad), var(--sw-split, calc(var(--sw-measure) + var(--sw-space-8) + var(--sw-rail)))); margin-inline: auto; align-items: start; }
+	@media (min-width: 60rem) {
+		.sw-split { grid-template-columns: minmax(0, 1fr) var(--sw-rail); }
+		.sw-split-left { grid-template-columns: var(--sw-rail) minmax(0, 1fr); }
+		/* what stays in view while the text goes by: it starts level with the text, under the bar */
+		.sw-rail-stick { position: sticky; top: calc(var(--sw-bar) + var(--sw-space-6)); }
+		/* the rail runs the height of the text, so a group inside it has somewhere to stay */
+		.sw-split > .sw-rail { align-self: stretch; }
+		/* unless the whole rail is the thing that stays */
+		.sw-split > .sw-rail.sw-rail-stick { align-self: start; }
+	}
+	.sw-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-6); align-content: start; }
+
+	/* one thing under another, the same distance apart: set --sw-stack to change the distance */
+	.sw-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-stack, var(--sw-space-5)); align-content: start; }
+	.sw-stack-1 { --sw-stack: var(--sw-space-1); }
+	.sw-stack-2 { --sw-stack: var(--sw-space-2); }
+	.sw-stack-3 { --sw-stack: var(--sw-space-3); }
+	.sw-stack-4 { --sw-stack: var(--sw-space-4); }
+	.sw-stack-6 { --sw-stack: var(--sw-space-6); }
+	.sw-stack-7 { --sw-stack: var(--sw-space-7); }
+	.sw-stack-8 { --sw-stack: var(--sw-space-8); }
+
+	/* things in a row that wrap when they run out of room: buttons, tags, facts */
+	.sw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-cluster, var(--sw-space-2)); }
+	.sw-cluster-4 { --sw-cluster: var(--sw-space-4); }
+	.sw-cluster-5 { --sw-cluster: var(--sw-space-5); }
+	.sw-between { justify-content: space-between; }
+	.sw-end { margin-left: auto; }
+
+	/* as many equal columns as fit: set --sw-min to the narrowest a column may be */
+	.sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sw-min, 16rem)), 1fr)); gap: var(--sw-space-6) var(--sw-gap); }
+	.sw-grid-2, .sw-grid-3, .sw-grid-4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-6) var(--sw-gap); }
+	@media (min-width: 40rem) { .sw-grid-2, .sw-grid-3, .sw-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (min-width: 60rem) { .sw-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sw-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+	/* a part of a page, and the room between two of them */
+	.sw-section { padding-block: var(--sw-space-8); }
+	.sw-section + .sw-section { padding-top: 0; }
+	/* a page's own main is the first thing under the bar: it starts as close as a hero does, so the
+	   trail sits at the same height on every page, a list or one post */
+	main.sw-section { padding-top: var(--sw-space-6); }
+	.sw-section-ruled { border-top: var(--sw-line-width) solid var(--sw-line); padding-top: var(--sw-space-8); }
+	/* a ruled section keeps its room under the hairline when it follows another section */
+	.sw-section + .sw-section-ruled { padding-top: var(--sw-space-8); }
+}
+
+/* ---- bar */
+/* The bar across the top. The mark at the start, a handful of words (each with an icon that says
+   what it is), and at the end the two or three things that are always wanted: search, the theme,
+   an account. It stays in view, lets the page show through a little, and draws its rule only once
+   the page has moved under it. */
+@layer sw.parts {
+	.sw-bar { position: sticky; top: 0; z-index: var(--sw-z-bar); background: color-mix(in srgb, var(--sw-bg) 88%, transparent); -webkit-backdrop-filter: saturate(1.5) blur(14px); backdrop-filter: saturate(1.5) blur(14px); border-bottom: var(--sw-line-width) solid transparent; }
+	@supports (animation-timeline: scroll()) {
+		.sw-bar { animation: sw-bar-line linear both; animation-timeline: scroll(root); animation-range: 0 5rem; }
+		@keyframes sw-bar-line { to { border-bottom-color: var(--sw-line); } }
+	}
+	@supports not (animation-timeline: scroll()) { .sw-bar { border-bottom-color: var(--sw-line); } }
+	.sw-bar-in { display: flex; align-items: center; gap: var(--sw-space-2); height: var(--sw-bar); }
+	.sw-bar-in > .sw-mark { margin-right: auto; }
+
+	.sw-nav { display: flex; align-items: center; gap: 0.125rem; }
+	.sw-nav > a, .sw-nav > button, .sw-nav > details > summary { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--sw-radius-pill); font-size: var(--sw-size-ui); color: var(--sw-ink-2); white-space: nowrap; cursor: pointer; transition: color var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-nav > a .sw-icon, .sw-nav > details > summary .sw-icon { color: var(--sw-ink-3); transition: color var(--sw-time-2); }
+	.sw-nav > a:hover, .sw-nav > button:hover, .sw-nav > details > summary:hover { color: var(--sw-ink); background: var(--sw-soft); }
+	.sw-nav > a:hover .sw-icon, .sw-nav > a[aria-current] .sw-icon { color: var(--sw-ink); }
+	/* where you are: a soft ground and a heavier word. Never a colour, never an underline. */
+	.sw-nav > a[aria-current], .sw-nav > details > summary[aria-current] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
+
+	.sw-bar-end { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.625rem; padding-left: 0.625rem; border-left: var(--sw-line-width) solid var(--sw-line); }
+	.sw-bar-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--sw-ink-2); transition: color var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-bar-btn:hover { color: var(--sw-ink); background: var(--sw-soft); }
+	/* the one thing the bar asks for (subscribe, sign in): a small button, the first to go when room runs out */
+	.sw-bar-ask { margin-left: 0.25rem; }
+	/* signed in: a face where Subscribe was, and a menu under it */
+	.sw-bar-me { margin-left: 0.25rem; }
+	.sw-bar-me > summary { display: grid; border-radius: var(--sw-radius-pill); transition: opacity var(--sw-time-2); }
+	.sw-bar-me > summary:hover { opacity: 0.8; }
+	@media (max-width: 29.99rem) { .sw-bar-ask { display: none; } }
+
+	/* on a phone the words go into a menu, and the menu is a whole section: it opens under the bar, as
+	   wide as the window and as tall as what it holds (never taller than the window), and what is
+	   left of the page under it is dimmed. Search first, then every place (one with pages under it folds
+	   open, one level and no deeper), then what the bar asks for. The panel is a sheet when it says
+	   so with sw-bar-sheet; without the class it is still the short list it was. */
+	.sw-bar .sw-bar-menu:has(> .sw-bar-sheet) { position: static; }
+	.sw-bar-menu > summary > .sw-icon + .sw-icon, .sw-bar-menu[open] > summary > .sw-icon:first-child:not(:only-child) { display: none; }
+	.sw-bar-menu[open] > summary > .sw-icon + .sw-icon { display: block; }
+	.sw-bar-menu > .sw-menu-panel.sw-bar-sheet { top: 100%; left: 0; right: 0; align-content: start; gap: var(--sw-space-3); min-width: 0; max-height: calc(100vh - var(--sw-bar)); max-height: calc(100dvh - var(--sw-bar)); overflow-y: auto; overscroll-behavior: contain; padding: var(--sw-space-3) var(--sw-pad) var(--sw-space-4); border: 0; border-top: var(--sw-line-width) solid var(--sw-line); border-radius: 0 0 var(--sw-radius-3) var(--sw-radius-3); background: var(--sw-bg); box-shadow: none; }
+	/* in a bar, the page under the section is dimmed as it is behind a dialog. The bar itself is not. */
+	.sw-bar .sw-bar-menu > .sw-menu-panel.sw-bar-sheet { box-shadow: 0 0 0 100vmax var(--sw-scrim); clip-path: inset(0 0 -100vmax 0); }
+	.sw-bar-places { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+	.sw-bar-places > * + * { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-bar-places > a, .sw-bar-group > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; font-size: var(--sw-size-body); font-weight: var(--sw-weight-strong); line-height: 1.3; color: var(--sw-ink); cursor: pointer; list-style: none; }
+	.sw-bar-group > summary::-webkit-details-marker { display: none; }
+	.sw-bar-places > a > .sw-icon, .sw-bar-group > summary > .sw-icon { flex: none; color: var(--sw-ink-2); }
+	.sw-bar-group > summary > .sw-icon:last-child { width: 1rem; height: 1rem; margin-left: auto; color: var(--sw-ink-3); transition: rotate var(--sw-time-3) var(--sw-ease); }
+	.sw-bar-group[open] > summary > .sw-icon:last-child { rotate: 180deg; }
+	/* the pages of a place, set in under its name */
+	.sw-bar-group > div { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 0 var(--sw-space-2) 1.125rem; }
+	.sw-bar-group > div > a { display: flex; align-items: center; min-height: 2.25rem; padding: 0 0.75rem; border-radius: var(--sw-radius-2); font-size: var(--sw-size-ui); color: var(--sw-ink-2); transition: color var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-bar-group > div > a:hover { color: var(--sw-ink); background: var(--sw-soft); }
+	.sw-bar-group > div > a[aria-current] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
+	/* what the bar asks for, at the foot of the sheet where a thumb is: side by side, a share each */
+	.sw-bar-asks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sw-space-2); padding-top: var(--sw-space-1); }
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-bar-menu[open] > .sw-menu-panel.sw-bar-sheet { animation: sw-bar-sheet-in var(--sw-time-3) var(--sw-ease) both; }
+		.sw-bar-group[open] > div { animation: sw-bar-sheet-in var(--sw-time-3) var(--sw-ease) both; }
+		@keyframes sw-bar-sheet-in { from { opacity: 0; translate: 0 -0.375rem; } }
+	}
+	/* while the sheet is open the page behind it stays where it is */
+	@media (max-width: 59.99rem) { :root:has(.sw-bar-menu[open] > .sw-bar-sheet) { overflow: hidden; } }
+
+	/* on a phone the words go into a menu */
+	.sw-bar .sw-bar-menu { display: none; }
+	@media (max-width: 59.99rem) {
+		.sw-bar .sw-nav { display: none; }
+		.sw-bar .sw-bar-menu { display: inline-block; }
+		.sw-bar-end { margin-left: 0; padding-left: 0; border-left: 0; }
+	}
+}
+
+/* ---- btn */
+/* Button. A pill you press. Three strengths (ink, soft, quiet), two sizes, with or without an icon.
+   One ink button in a view: it is the thing the page is for. */
+@layer sw.parts {
+	.sw-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sw-space-2); height: var(--sw-control); padding: 0 1.1875rem; border: 0; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink); font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: 1; white-space: nowrap; cursor: pointer; user-select: none; transition: background-color var(--sw-time-2), color var(--sw-time-2); }
+	.sw-btn:hover { background: var(--sw-soft-2); }
+	.sw-btn[disabled], .sw-btn[aria-disabled='true'] { opacity: 0.45; cursor: default; pointer-events: none; }
+	/* busy: it has been pressed and the answer is on its way. A loader goes before the words, and it cannot be pressed twice. */
+	.sw-btn[aria-busy='true'] { cursor: progress; pointer-events: none; }
+	.sw-btn > .sw-loader { width: 1rem; height: 1rem; }
+
+	/* the one that matters */
+	.sw-btn-ink { background: var(--sw-ink); color: var(--sw-bg); }
+	.sw-btn-ink:hover { background: color-mix(in srgb, var(--sw-ink) 82%, var(--sw-bg)); }
+	/* the one that is there if you want it: no ground until it answers */
+	.sw-btn-quiet { background: transparent; color: var(--sw-ink-2); }
+	.sw-btn-quiet:hover { background: var(--sw-soft); color: var(--sw-ink); }
+	/* on the soft ground the answer is one step deeper */
+	.sw-on-soft .sw-btn:not(.sw-btn-ink):not(.sw-btn-quiet) { background: var(--sw-soft-2); }
+
+	.sw-btn-sm { height: var(--sw-control-sm); padding: 0 0.875rem; font-size: var(--sw-size-small); gap: 0.375rem; }
+	/* an icon and nothing else: it must carry aria-label, because it has no words */
+	.sw-btn-icon { width: var(--sw-control); padding: 0; }
+	.sw-btn-icon.sw-btn-sm { width: var(--sw-control-sm); }
+	.sw-btn-full { display: flex; width: 100%; }
+
+	/* a button that is on or off says so itself (aria-pressed), and reads as chosen */
+	.sw-btn[aria-pressed='true'] { background: var(--sw-ink); color: var(--sw-bg); }
+
+	/* buttons side by side */
+	.sw-btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-space-2); }
+
+	/* a press gives a little */
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-btn { transition: background-color var(--sw-time-2), color var(--sw-time-2), scale var(--sw-time-1); }
+		.sw-btn:active { scale: 0.97; }
+	}
+}
+
+/* ---- choice */
+/* Choice. Two to five options side by side, one of them chosen: a view, a sort, a size.
+   Radios underneath, so the arrow keys move between them. More than five, or words that will not
+   fit on one line, is a select. */
+@layer sw.parts {
+	.sw-choice { display: inline-flex; gap: 0.125rem; max-width: 100%; padding: 0.25rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); overflow-x: auto; scrollbar-width: none; }
+	.sw-choice::-webkit-scrollbar { display: none; }
+	.sw-on-soft .sw-choice { background: var(--sw-soft-2); }
+	.sw-choice > label { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+	/* the radio covers its option, so the ring is drawn round the whole of it */
+	.sw-choice input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; margin: 0; border-radius: var(--sw-radius-pill); cursor: pointer; }
+	.sw-choice input:focus-visible { outline-offset: calc(-1 * var(--sw-ring)); }
+	.sw-choice span, .sw-choice > a { display: inline-flex; align-items: center; justify-content: center; gap: 0.4375rem; flex: none; height: var(--sw-control-sm); padding: 0 0.9375rem; border-radius: var(--sw-radius-pill); font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: 1; color: var(--sw-ink-2); white-space: nowrap; transition: background-color var(--sw-time-2), color var(--sw-time-2); }
+	.sw-choice > label:hover span, .sw-choice > a:hover { color: var(--sw-ink); }
+	/* the chosen one stands on the page's own colour, with the heavier voice */
+	.sw-choice input:checked + span, .sw-choice > a[aria-current] { background: var(--sw-bg); color: var(--sw-ink); }
+	.sw-choice input:disabled + span { opacity: 0.45; }
+	.sw-choice input:disabled { cursor: default; }
+	/* as wide as what holds it, in equal parts */
+	.sw-choice-full { display: flex; }
+	.sw-choice-full > label, .sw-choice-full > a { flex: 1 1 0; }
+	.sw-choice-full span { flex: 1; }
+}
+
+/* ---- code */
+/* Code. A word of it in a line, or a window of it. The window is always dark, in the colours of
+   VS Code's default dark theme, whichever way the page is set: it is the one place with colour,
+   because here the colour is information. */
+@layer sw.parts {
+	/* a word of code in running text: in prose a plain <code> is enough, anywhere else it takes the class */
+	.sw-code-word, .sw-kbd, :where(.sw-prose) :not(pre) > code { padding: 0.125em 0.375em; border-radius: var(--sw-radius-1); background: var(--sw-soft); font: 0.875em/1.4 var(--sw-mono); color: var(--sw-ink); }
+	/* a key you press */
+	.sw-kbd { display: inline-block; min-width: 1.5em; padding: 0.125em 0.4375em; text-align: center; border: var(--sw-line-width) solid var(--sw-line); border-bottom-width: 2px; background: var(--sw-bg); }
+
+	.sw-code { overflow: hidden; border-radius: var(--sw-radius-2); background: var(--sw-code-bg); color: var(--sw-code-ink); color-scheme: dark; }
+	.sw-code-bar { display: flex; align-items: center; gap: var(--sw-space-3); min-height: 2.5rem; padding: 0 0.375rem 0 1rem; background: var(--sw-code-bar); font: var(--sw-size-small) / 1.4 var(--sw-font); color: var(--sw-code-dim); }
+	.sw-code-name { color: var(--sw-code-ink); }
+	.sw-code-lang { margin-left: auto; font: 0.6875rem var(--sw-mono); }
+	.sw-code-copy { display: inline-flex; align-items: center; gap: 0.375rem; height: 1.875rem; margin-left: auto; padding: 0 0.625rem; border-radius: var(--sw-radius-1); font: 500 var(--sw-size-small) var(--sw-font); color: var(--sw-code-ink); transition: background-color var(--sw-time-2); }
+	.sw-code-lang + .sw-code-copy { margin-left: 0; }
+	.sw-code-copy:hover { background: color-mix(in srgb, var(--sw-code-ink) 12%, transparent); }
+	.sw-code-copy[data-sw-copied] { color: var(--sw-code-n); }
+	.sw-code-copy:focus-visible { outline-color: var(--sw-code-ink); }
+	.sw-code pre { overflow-x: auto; padding: 0.875rem 1.125rem 1rem 0; font: 0.875rem/1.6 var(--sw-mono); tab-size: 2; counter-reset: sw-line; scrollbar-color: var(--sw-code-p) transparent; scrollbar-width: thin; }
+	.sw-code code { font: inherit; white-space: pre; }
+	/* every line is numbered, and the number cannot be selected */
+	.sw-code .l::before { counter-increment: sw-line; content: counter(sw-line); display: inline-block; width: 2.75rem; margin-right: 1rem; text-align: right; color: var(--sw-code-dim); opacity: 0.7; user-select: none; -webkit-user-select: none; }
+	/* words, not code: a prompt, a message. No numbers, and the lines wrap. */
+	.sw-code-plain pre { padding-left: 1.125rem; }
+	.sw-code-plain code { white-space: pre-wrap; }
+	.sw-code-plain .l::before { content: none; }
+	.sw-code ::selection { background: var(--sw-code-pick); }
+
+	.t-c { color: var(--sw-code-c); }
+	.t-s { color: var(--sw-code-s); }
+	.t-n { color: var(--sw-code-n); }
+	.t-k, .t-g { color: var(--sw-code-k); }
+	.t-x { color: var(--sw-code-x); }
+	.t-f { color: var(--sw-code-f); }
+	.t-t { color: var(--sw-code-t); }
+	.t-o { color: var(--sw-code-o); }
+	.t-v, .t-a { color: var(--sw-code-v); }
+	.t-l { color: var(--sw-code-l); }
+	.t-p { color: var(--sw-code-p); }
+}
+
+/* ---- cta */
+/* A centred ask. A band of a page that asks for one thing: subscribe, like, share, see the site,
+   watch the next one. Everything in it is centred: a tile or a face, a title, one line, and one row
+   of things to press. It stands on the page's own white, set off by room and nothing else.
+   sw-flip beside it makes it an island the other way round, sw-ground puts it on the soft grey.
+   It is a band and not a card: no outline, no shadow. One to a page.
+   With data-sw-reveal it waits to be seen, and then its pieces arrive a beat apart and the tile lands
+   on the spring. A press answers: the heart fills, a copied link says so, a sent form is a line. */
+@layer sw.parts {
+	.sw-cta { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sw-space-3); width: 100%; padding-block: var(--sw-space-7); text-align: center; }
+	.sw-cta > * { min-width: 0; max-width: 100%; }
+	.sw-cta-title { max-width: 34rem; font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+	.sw-cta-line { max-width: 32rem; font-size: var(--sw-size-body); line-height: 1.5; color: var(--sw-ink-2); text-wrap: pretty; }
+	/* the small print under what is pressed: what happens next, in one line */
+	.sw-cta-note { max-width: 32rem; font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+	.sw-cta-note a { color: var(--sw-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+	.sw-cta-note a:hover { color: var(--sw-ink); }
+	/* what says which ask this is: a tile with its icon, or the face of who is asking */
+	.sw-cta > :is(.sw-tile, .sw-face) { margin-bottom: var(--sw-space-2); }
+	.sw-cta > .sw-face-lg { width: 4.5rem; height: 4.5rem; }
+	/* what is pressed: a row of buttons, or a field with its button */
+	.sw-cta > .sw-btns { justify-content: center; margin-top: var(--sw-space-3); }
+	.sw-cta > .sw-ask { position: relative; justify-content: center; width: min(100%, 27rem); margin-top: var(--sw-space-3); text-align: left; }
+	/* between two hairlines, for a band in the middle of a page that has no ground of its own */
+	.sw-cta-ruled { border-block: var(--sw-line-width) solid var(--sw-line); }
+	/* in a section of a page, the section gives the room above and below */
+	.sw-section > .sw-cta { padding-block: 0; }
+	/* on a ground (the other way round, or the soft grey) inside the page's width: a corner, and room at the sides */
+	.sw-cta:is(.sw-flip, .sw-ground) { padding-inline: var(--sw-pad); border-radius: var(--sw-radius-3); }
+
+	/* ---- across a whole page and not in a column: more room, and the title two sizes up */
+	.sw-cta-lg { gap: var(--sw-space-4); padding-block: var(--sw-space-8); }
+	.sw-cta-lg > .sw-cta-title { max-width: 46rem; font-size: var(--sw-size-h1); line-height: var(--sw-leading-title); letter-spacing: var(--sw-tracking-title); }
+	.sw-cta-lg > .sw-cta-line { max-width: 38rem; font-size: var(--sw-size-lead); line-height: 1.45; letter-spacing: -0.01em; }
+
+	/* ---- a few small things to do, side by side: an icon on a disc and its word under it. Each is a
+	   button or a link. A pressed one (aria-pressed) and a link that was just copied turn to ink. */
+	.sw-cta-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 5.75rem); justify-content: center; margin-top: var(--sw-space-3); }
+	.sw-cta-act { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sw-space-2); padding: 0; border: 0; background: none; color: var(--sw-ink-2); font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); line-height: 1.3; text-align: center; cursor: pointer; transition: color var(--sw-time-2); }
+	.sw-cta-act > .sw-icon { grid-area: 1 / 1; width: 3.5rem; height: 3.5rem; padding: 1.0625rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink); transition: background-color var(--sw-time-2), color var(--sw-time-2), fill var(--sw-time-2), opacity var(--sw-time-2); }
+	.sw-cta-act > span { grid-row: 2; }
+	/* a count, only one that was typed by hand: under the word, in figures of one width */
+	.sw-cta-act > small { grid-row: 3; margin-top: -0.3125rem; font-size: var(--sw-size-caption); font-weight: var(--sw-weight-body); color: var(--sw-ink-3); font-variant-numeric: tabular-nums; }
+	.sw-cta-act:hover { color: var(--sw-ink); }
+	.sw-cta-act:hover > .sw-icon { background: var(--sw-soft-2); }
+	.sw-cta:is(.sw-ground, .sw-on-soft) .sw-cta-act > .sw-icon { background: var(--sw-bg); }
+	.sw-cta:is(.sw-ground, .sw-on-soft) .sw-cta-act:hover > .sw-icon { background: var(--sw-soft-2); }
+	/* the ring goes round the disc, where the press lands */
+	.sw-cta-act:focus-visible { outline: 0; color: var(--sw-ink); }
+	.sw-cta-act:focus-visible > .sw-icon { outline: var(--sw-ring) solid var(--sw-ink); outline-offset: var(--sw-ring-gap); }
+	.sw-cta-act:is([aria-pressed='true'], [data-sw-copied]) { color: var(--sw-ink); }
+	.sw-cta-act:is([aria-pressed='true'], [data-sw-copied]) > .sw-icon { background: var(--sw-ink); color: var(--sw-bg); }
+	/* pressed, the drawing is filled in: a heart, a star, a bell */
+	.sw-cta-act[aria-pressed='true'] > .sw-icon { fill: currentColor; }
+	/* a second icon is what the first turns into once the link is copied: a tick */
+	.sw-cta-act > .sw-icon + .sw-icon { opacity: 0; }
+	.sw-cta-act[data-sw-copied] > .sw-icon:not(:last-of-type) { opacity: 0; }
+	.sw-cta-act[data-sw-copied] > .sw-icon + .sw-icon { opacity: 1; }
+
+	/* ---- an address, as large as a title: the one thing to remember from the page */
+	.sw-cta-url { max-width: 100%; font-size: var(--sw-size-h1); font-weight: var(--sw-weight-title); line-height: var(--sw-leading-title); letter-spacing: var(--sw-tracking-title); overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.16em; text-decoration-color: var(--sw-line); transition: text-decoration-color var(--sw-time-2); }
+	a.sw-cta-url:hover { text-decoration-color: currentColor; }
+	.sw-cta-lg > .sw-cta-url { font-size: var(--sw-size-display); line-height: 1.02; letter-spacing: -0.045em; }
+
+	/* ---- what plays next: one card, no wider than a card is anywhere else, its words centred too */
+	.sw-cta > .sw-card { width: min(100%, 22rem); margin-top: var(--sw-space-3); }
+	.sw-cta > .sw-card .sw-card-notes { justify-content: center; }
+
+	/* ---- signed: a short rule, the name, and one line under it */
+	.sw-cta-sign { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.125rem; margin-top: var(--sw-space-3); line-height: 1.35; }
+	.sw-cta-sign::before { content: ''; width: var(--sw-space-7); height: var(--sw-line-width); margin-bottom: var(--sw-space-3); background: var(--sw-ink-3); }
+	.sw-cta-sign > b { font-size: var(--sw-size-body); font-weight: var(--sw-weight-title); letter-spacing: -0.015em; }
+	.sw-cta-sign > small { font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+
+	/* ---- it was sent: the line that stands where the field stood, as tall as the field, so nothing
+	   under it moves. A tick on an ink disc, what happened, and what happens next. */
+	.sw-cta-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sw-space-2) var(--sw-space-3); min-height: var(--sw-control); margin-top: var(--sw-space-3); font-size: var(--sw-size-ui); line-height: 1.4; }
+	.sw-cta-done > .sw-icon { width: var(--sw-control); height: var(--sw-control); padding: 0.6875rem; border-radius: var(--sw-radius-pill); background: var(--sw-ink); color: var(--sw-bg); stroke-width: 2.5; }
+	.sw-cta-done > b { font-size: var(--sw-size-body); font-weight: var(--sw-weight-title); letter-spacing: -0.015em; }
+	.sw-cta-done > small { font-size: var(--sw-size-ui); color: var(--sw-ink-2); }
+
+	@media (prefers-reduced-motion: no-preference) {
+		/* ---- seen: the pieces rise a beat apart, and the tile or the face lands on the spring */
+		.sw-cta[data-sw-reveal] > * { animation: sw-cta-rise var(--sw-time-4) var(--sw-ease-glide) calc(var(--sw-cta-i, 0) * var(--sw-beat)) backwards; }
+		.sw-cta[data-sw-reveal] > :nth-child(2) { --sw-cta-i: 1; }
+		.sw-cta[data-sw-reveal] > :nth-child(3) { --sw-cta-i: 2; }
+		.sw-cta[data-sw-reveal] > :nth-child(4) { --sw-cta-i: 3; }
+		.sw-cta[data-sw-reveal] > :nth-child(5) { --sw-cta-i: 4; }
+		.sw-cta[data-sw-reveal] > :nth-child(n + 6) { --sw-cta-i: 5; }
+		.sw-cta[data-sw-reveal] > :is(.sw-tile, .sw-face) { animation: sw-cta-land var(--sw-time-5) var(--sw-ease-spring) backwards; }
+		/* the small things land one after another, each on the spring, and their row does not rise as well */
+		.sw-cta[data-sw-reveal] > .sw-cta-acts { animation: none; }
+		.sw-cta[data-sw-reveal] .sw-cta-act { animation: sw-cta-rise var(--sw-time-4) var(--sw-ease-glide) calc((var(--sw-cta-i, 0) + var(--sw-cta-k, 0)) * var(--sw-beat)) backwards; }
+		.sw-cta[data-sw-reveal] .sw-cta-act > .sw-icon { animation: sw-cta-land var(--sw-time-5) var(--sw-ease-spring) calc((var(--sw-cta-i, 0) + var(--sw-cta-k, 0)) * var(--sw-beat)) backwards; }
+		.sw-cta-act:nth-child(2) { --sw-cta-k: 1.5; }
+		.sw-cta-act:nth-child(3) { --sw-cta-k: 3; }
+		.sw-cta-act:nth-child(4) { --sw-cta-k: 4.5; }
+		.sw-cta-act:nth-child(n + 5) { --sw-cta-k: 6; }
+		/* the rule a name is signed on is drawn from its middle */
+		.sw-cta[data-sw-reveal] > .sw-cta-sign::before { animation: sw-cta-rule var(--sw-time-5) var(--sw-ease-cross) calc((var(--sw-cta-i, 0) + 2) * var(--sw-beat)) backwards; }
+
+		/* ---- pressed: the disc gives, comes back past its size and settles, and a ring leaves it */
+		.sw-cta-act:active > .sw-icon { scale: 0.92; }
+		.sw-cta-act > .sw-icon { transition: background-color var(--sw-time-2), color var(--sw-time-2), fill var(--sw-time-2), opacity var(--sw-time-2), scale var(--sw-time-1); }
+		.sw-cta .sw-cta-act:is([aria-pressed='true'], [data-sw-copied]) > .sw-icon { animation: sw-cta-press var(--sw-time-5) var(--sw-ease-spring), sw-cta-ring var(--sw-time-5) var(--sw-ease); }
+		/* the entrance stays first in the list, so that letting go does not play it again */
+		.sw-cta[data-sw-reveal] .sw-cta-act:is([aria-pressed='true'], [data-sw-copied]) > .sw-icon { animation: sw-cta-land var(--sw-time-5) var(--sw-ease-spring) calc((var(--sw-cta-i, 0) + var(--sw-cta-k, 0)) * var(--sw-beat)) backwards, sw-cta-press var(--sw-time-5) var(--sw-ease-spring), sw-cta-ring var(--sw-time-5) var(--sw-ease); }
+
+		/* ---- sent: the disc lands, and the tick is drawn on it */
+		.sw-cta-done { animation: sw-cta-rise var(--sw-time-3) var(--sw-ease) backwards; }
+		.sw-cta-done > .sw-icon { animation: sw-cta-land var(--sw-time-5) var(--sw-ease-spring) backwards, sw-cta-tick var(--sw-time-4) var(--sw-ease-cross) var(--sw-time-3) backwards; }
+
+		@keyframes sw-cta-rise { from { opacity: 0; translate: 0 var(--sw-shift-1); } }
+		@keyframes sw-cta-land { from { opacity: 0; scale: 0.4; rotate: -12deg; } }
+		@keyframes sw-cta-press { from { scale: 0.7; } }
+		@keyframes sw-cta-ring {
+			from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sw-ink) 40%, transparent); }
+			to { box-shadow: 0 0 0 var(--sw-space-3) color-mix(in srgb, var(--sw-ink) 0%, transparent); }
+		}
+		@keyframes sw-cta-rule { from { scale: 0 1; } }
+		/* every line in the sprite counts its own length as 1: one dash that long, set back and let forward */
+		@keyframes sw-cta-tick { from { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; } to { stroke-dasharray: 1 2; stroke-dashoffset: 0; } }
+	}
+}
+
+/* ---- empty */
+/* Empty. What a list or a page shows when there is nothing in it yet: an icon in a tile, one line
+   that says what will be here, and the one thing to do about it. On a whole page with nothing on it
+   the line figure (sw-nil) may stand where the tile does, once. Never any other drawing, and never
+   used for a thing that went wrong inside a page: that is a note. */
+@layer sw.parts {
+	.sw-empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.375rem; max-width: 26rem; padding-block: var(--sw-space-5); }
+	.sw-empty > :is(.sw-tile, .sw-nil) { margin-bottom: var(--sw-space-3); }
+	.sw-empty-title { font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.015em; }
+	.sw-empty-line { font-size: var(--sw-size-ui); line-height: 1.5; color: var(--sw-ink-2); text-wrap: pretty; }
+	.sw-empty > .sw-btns { margin-top: var(--sw-space-4); }
+	/* a whole page with nothing on it: in the middle, with room round it */
+	.sw-empty-page { justify-items: center; margin-inline: auto; padding-block: var(--sw-space-8); text-align: center; }
+	.sw-empty-page > .sw-btns { justify-content: center; }
+}
+
+/* ---- field */
+/* Field. Somewhere to type. An outline you can find (it is ink-3, three to one against the page and
+   better), a label above it in words, and a ring when the keyboard is in it. */
+@layer sw.parts {
+	.sw-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4375rem; }
+	.sw-label { font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: var(--sw-leading-ui); }
+	.sw-label small { margin-left: 0.375rem; font-size: var(--sw-size-small); font-weight: var(--sw-weight-body); color: var(--sw-ink-3); }
+	.sw-help { font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+	/* what went wrong, in words, with a mark before it. Never a colour alone, because there is none. */
+	.sw-error { display: flex; align-items: flex-start; gap: 0.375rem; font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); font-weight: var(--sw-weight-strong); color: var(--sw-ink); }
+	.sw-error .sw-icon { width: 0.9375rem; height: 0.9375rem; margin-top: 0.0625rem; }
+
+	.sw-input { width: 100%; height: var(--sw-control); padding: 0 1rem; border: var(--sw-line-width) solid var(--sw-ink-3); border-radius: var(--sw-radius-pill); background: var(--sw-bg); color: var(--sw-ink); font-size: var(--sw-size-ui); line-height: 1.2; caret-color: var(--sw-ink); appearance: none; transition: border-color var(--sw-time-2), box-shadow var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-input::placeholder { color: var(--sw-ink-3); opacity: 1; }
+	.sw-input:hover { border-color: var(--sw-ink-2); }
+	/* in use: the outline turns to ink and doubles (drawn inside, so nothing beside it moves), and a quiet ring stands round it */
+	.sw-input:focus { outline: 0.1875rem solid color-mix(in srgb, var(--sw-ink) 14%, transparent); outline-offset: 0; border-color: var(--sw-ink); box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-ink); }
+	.sw-input[readonly] { background: var(--sw-soft); border-color: var(--sw-line); }
+	.sw-input[disabled] { background: var(--sw-soft); color: var(--sw-ink-3); border-color: var(--sw-line); cursor: not-allowed; }
+	.sw-input[aria-invalid='true'] { border-color: var(--sw-ink); box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-ink); }
+	.sw-input-sm { height: var(--sw-control-sm); padding: 0 0.8125rem; font-size: var(--sw-size-small); }
+
+	/* several lines: the corners come in, because a pill cannot hold a paragraph */
+	textarea.sw-input { height: auto; min-height: 7rem; padding: 0.75rem 1rem; border-radius: var(--sw-radius-2); line-height: var(--sw-leading-body); resize: vertical; }
+	select.sw-input { padding-right: 2.5rem; background-image: linear-gradient(45deg, transparent 50%, var(--sw-ink-2) 50%), linear-gradient(135deg, var(--sw-ink-2) 50%, transparent 50%); background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.9375rem) 50%; background-size: 0.3125rem 0.3125rem; background-repeat: no-repeat; cursor: pointer; }
+
+	/* a field with its button on the same line: the form that asks for one thing */
+	.sw-ask { display: flex; flex-wrap: wrap; gap: var(--sw-space-2); }
+	.sw-ask > .sw-input { flex: 1 1 14rem; width: auto; }
+
+	/* an icon inside the field, at its start: a search, an address */
+	.sw-input-with { position: relative; display: block; }
+	.sw-input-with > .sw-icon { position: absolute; left: 0.9375rem; top: 50%; translate: 0 -50%; color: var(--sw-ink-3); pointer-events: none; }
+	.sw-input-with:has(> .sw-icon) > .sw-input { padding-left: var(--sw-control); }
+	/* and a small button at its end: clear what was typed, show what is hidden */
+	.sw-input-end { position: absolute; right: 0.25rem; top: 50%; translate: 0 -50%; }
+	.sw-input-with:has(> .sw-input-end) > .sw-input { padding-right: 2.875rem; }
+
+	/* A field answers. The ring spreads and settles when you step in, and what went wrong arrives with a short rise. */
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-input:focus { animation: sw-field-ring var(--sw-time-3) var(--sw-ease); }
+		@keyframes sw-field-ring {
+			from { outline-width: 0; outline-color: color-mix(in srgb, var(--sw-ink) 32%, transparent); }
+			55% { outline-width: 0.375rem; outline-color: color-mix(in srgb, var(--sw-ink) 8%, transparent); }
+		}
+		.sw-error { animation: sw-error-in var(--sw-time-3) var(--sw-ease) backwards; }
+		@keyframes sw-error-in { from { opacity: 0; translate: 0 0.25rem; } }
+	}
+}
+
+/* ---- fold */
+/* Things that open: a fold (one question, its answer underneath), and a menu (a few choices that
+   drop from the thing you pressed). Both are a <details>, so they work with no script at all. */
+@layer sw.parts {
+	.sw-fold { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-fold:last-of-type { border-bottom: var(--sw-line-width) solid var(--sw-line); }
+	.sw-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--sw-space-4); padding: 0.9375rem 0; font-size: var(--sw-size-body); font-weight: var(--sw-weight-strong); line-height: 1.35; cursor: pointer; list-style: none; }
+	.sw-fold > summary::-webkit-details-marker { display: none; }
+	.sw-fold > summary > .sw-icon { color: var(--sw-ink-3); transition: rotate var(--sw-time-3) var(--sw-ease), color var(--sw-time-2); }
+	.sw-fold > summary:hover > .sw-icon { color: var(--sw-ink); }
+	.sw-fold[open] > summary > .sw-icon { rotate: 180deg; }
+	.sw-fold > div { padding: 0 0 1.125rem; max-width: var(--sw-measure); font-size: var(--sw-size-ui); line-height: 1.55; color: var(--sw-ink-2); }
+	.sw-fold > div > * + * { margin-top: 0.625rem; }
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-fold[open] > div { animation: sw-fold-in var(--sw-time-3) var(--sw-ease) both; }
+		@keyframes sw-fold-in { from { opacity: 0; translate: 0 -0.25rem; } }
+	}
+
+	.sw-menu { position: relative; display: inline-block; }
+	.sw-menu > summary { list-style: none; cursor: pointer; }
+	.sw-menu > summary::-webkit-details-marker { display: none; }
+	.sw-menu-panel { position: absolute; left: 0; top: calc(100% + 0.5rem); z-index: var(--sw-z-menu); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.0625rem; min-width: 13.5rem; padding: 0.375rem; border: var(--sw-line-width) solid var(--sw-line); border-radius: var(--sw-radius-3); background: var(--sw-bg); box-shadow: var(--sw-float); }
+	.sw-menu-end > .sw-menu-panel { left: auto; right: 0; }
+	.sw-menu-panel > a, .sw-menu-panel > button { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.25rem; padding: 0.375rem 0.625rem; border-radius: 0.75rem; font-size: var(--sw-size-ui); line-height: 1.3; text-align: left; color: var(--sw-ink); transition: background-color var(--sw-time-2); }
+	.sw-menu-panel > a:hover, .sw-menu-panel > button:hover, .sw-menu-panel > [aria-current], .sw-menu-panel > [aria-checked='true'] { background: var(--sw-soft); }
+	.sw-menu-panel .sw-icon { color: var(--sw-ink-2); }
+	.sw-menu-panel small { display: block; font-size: var(--sw-size-caption); color: var(--sw-ink-3); }
+	.sw-menu-panel hr { height: 0; margin: 0.25rem 0.375rem; border: 0; border-top: var(--sw-line-width) solid var(--sw-line); }
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-menu[open] > .sw-menu-panel { animation: sw-menu-in var(--sw-time-3) var(--sw-ease) both; transform-origin: top left; }
+		@keyframes sw-menu-in { from { opacity: 0; scale: 0.97; translate: 0 -0.25rem; } }
+	}
+}
+
+/* ---- foot */
+/* The foot of the page, the skip link at its very start, and the few helpers that are not parts. */
+@layer sw.parts {
+	.sw-foot { margin-top: var(--sw-space-9); padding-block: var(--sw-space-7) var(--sw-space-6); border-top: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-ui); color: var(--sw-ink-2); }
+	.sw-foot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--sw-space-6) var(--sw-gap); }
+	.sw-foot-title { margin-bottom: 0.625rem; font-size: var(--sw-size-caption); font-weight: var(--sw-weight-strong); color: var(--sw-ink-3); }
+	.sw-foot ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4375rem; }
+	.sw-foot a { transition: color var(--sw-time-2); }
+	.sw-foot a:hover { color: var(--sw-ink); }
+	.sw-foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sw-space-3) var(--sw-space-5); margin-top: var(--sw-space-7); padding-top: var(--sw-space-5); border-top: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+
+	/* the first thing a keyboard reaches on any page: a way past the bar */
+	.sw-skip { position: absolute; left: 0.5rem; top: 0.5rem; z-index: var(--sw-z-top); padding: 0.5rem 1rem; border-radius: var(--sw-radius-pill); background: var(--sw-ink); color: var(--sw-bg); font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); transform: translateY(-400%); }
+	.sw-skip:focus { transform: none; }
+}
+
+@layer sw.helpers {
+	/* words for a screen reader and nobody else. Inside something that scrolls, its parent must be
+	   positioned, or these words widen the page. */
+	.sw-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+	/* a block that reads the other way round: dark on a light page, light on a dark one. It asks for
+	   the other theme, so every grey inside follows without knowing and no value is written twice. */
+	.sw-flip { color-scheme: dark; background: var(--sw-bg); color: var(--sw-ink); }
+	@media (prefers-color-scheme: dark) { .sw-flip { color-scheme: light; } }
+	[data-sw-theme='light'] .sw-flip { color-scheme: dark; }
+	[data-sw-theme='dark'] .sw-flip { color-scheme: light; }
+	/* a ground of its own for a part of a page */
+	.sw-on-soft { background: var(--sw-soft); }
+	.sw-center { text-align: center; }
+	.sw-round { border-radius: var(--sw-radius-2); }
+}
+
+/* ---- form */
+/* Form. How fields stand together: one under another, a group under its question, and the buttons
+   on one line at the end with the one that matters first. A form asks for as little as it can. */
+@layer sw.parts {
+	.sw-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-5); max-width: 32rem; }
+	.sw-form-wide { max-width: none; }
+	/* two short fields that belong together: a first name and a last, a date and a time */
+	.sw-form-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-5) var(--sw-space-4); }
+	@media (min-width: 30rem) { .sw-form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	/* a part of a long form with a name of its own: a <fieldset>, and the hairline belongs to its <legend> */
+	.sw-form-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+	.sw-form-group > legend { display: block; width: 100%; padding: var(--sw-space-5) 0 0; border-top: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.015em; }
+	.sw-form-group > legend small { display: block; margin-top: 0.1875rem; font-size: var(--sw-size-small); font-weight: var(--sw-weight-body); letter-spacing: 0; color: var(--sw-ink-3); }
+	.sw-form-group > * + * { margin-top: var(--sw-space-5); }
+	.sw-form-group > legend + * { margin-top: var(--sw-space-4); }
+	/* tick boxes, radios and switches straight inside a group stand one under another, close together */
+	.sw-form-group > :is(.sw-check, .sw-radio, .sw-switch) { display: flex; }
+	.sw-form-group > :is(.sw-check, .sw-radio, .sw-switch) + :is(.sw-check, .sw-radio, .sw-switch) { margin-top: 0; }
+	.sw-form-group > legend + :is(.sw-check, .sw-radio, .sw-switch) { margin-top: var(--sw-space-2); }
+	/* the line it ends on: the buttons, then anything that has to be said about pressing them */
+	.sw-form-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-space-3) var(--sw-space-4); }
+	.sw-form-note { font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+}
+
+/* ---- hero */
+/* Hero. The top of a page: where you are, the title, one line about it, and at most one row of
+   things to press. It is short on purpose. It can carry a picture beside it or a few numbers under
+   it, never a ground, never a picture behind the words, and it is not as tall as the window. */
+@layer sw.parts {
+	.sw-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3) var(--sw-space-8); align-content: start; padding-block: var(--sw-space-6) var(--sw-space-7); }
+	.sw-hero-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3); align-content: start; }
+	.sw-hero-title { max-width: 48rem; font-size: var(--sw-size-h1); font-weight: var(--sw-weight-title); line-height: var(--sw-leading-title); letter-spacing: var(--sw-tracking-title); text-wrap: balance; }
+	.sw-hero-line { max-width: var(--sw-measure); font-size: var(--sw-size-lead); line-height: 1.45; letter-spacing: -0.01em; color: var(--sw-ink-2); text-wrap: pretty; }
+	.sw-hero .sw-crumbs, .sw-hero .sw-topline { margin-bottom: var(--sw-space-1); }
+	.sw-hero .sw-byline, .sw-hero .sw-btns, .sw-hero .sw-tags { margin-top: var(--sw-space-2); }
+	.sw-hero > .sw-stats { grid-column: 1 / -1; margin-top: var(--sw-space-5); }
+
+	/* the first page of a site: the title one size up */
+	.sw-hero-lg .sw-hero-title { font-size: var(--sw-size-display); line-height: 1.02; letter-spacing: -0.045em; }
+
+	/* with a picture beside the words */
+	.sw-hero-pic { overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--sw-radius-3); background: var(--sw-soft); }
+	.sw-hero-pic > img, .sw-hero-pic > video { width: 100%; height: 100%; object-fit: cover; }
+	.sw-hero-split > .sw-hero-pic { margin-top: var(--sw-space-4); }
+	@media (min-width: 60rem) {
+		.sw-hero-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+		.sw-hero-split > .sw-hero-pic { margin-top: 0; }
+	}
+}
+
+/* ---- icon */
+/* Icon. A drawing that says what a thing is, set beside the word for it. Never decoration.
+   The drawings are Lucide's, two pixels of stroke on a grid of twenty-four, in the colour of the words. */
+@layer sw.parts {
+	.sw-icon { flex: none; width: var(--sw-icon); height: var(--sw-icon); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+	.sw-icon-xs { width: 0.875rem; height: 0.875rem; }
+	.sw-icon-sm { width: 1rem; height: 1rem; }
+	.sw-icon-md { width: 1.25rem; height: 1.25rem; }
+	.sw-icon-lg { width: var(--sw-icon-lg); height: var(--sw-icon-lg); }
+	.sw-icon-xl { width: 2rem; height: 2rem; stroke-width: 1.5; }
+	/* a mark that belongs to somebody else (a place, a technology): one colour, the page's ink */
+	.sw-brand { fill: currentColor; stroke: none; }
+
+	/* a square that holds an icon: what a row or a card shows when it has no picture */
+	.sw-tile { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--sw-radius-2); background: var(--sw-soft); color: var(--sw-ink-2); overflow: hidden; }
+	.sw-tile > img { width: 100%; height: 100%; object-fit: cover; }
+	.sw-tile-sm { width: 2rem; height: 2rem; border-radius: 0.5rem; }
+	.sw-tile-lg { width: 3.5rem; height: 3.5rem; border-radius: var(--sw-radius-2); }
+	.sw-tile-ink { background: var(--sw-ink); color: var(--sw-bg); }
+	/* on the soft ground a tile is the page's colour */
+	.sw-on-soft .sw-tile:not(.sw-tile-ink) { background: var(--sw-bg); }
+	.sw-tile-lg > .sw-icon { width: var(--sw-icon-lg); height: var(--sw-icon-lg); }
+	.sw-tile-sm > .sw-icon { width: 1rem; height: 1rem; }
+}
+
+/* ---- link */
+/* Link. Words that take you somewhere. In running text a link is already underlined (see prose);
+   this is the same link standing on its own: under a form, in a row of facts, at the end of a section.
+   It is not a button: a link goes to a place, a button does a thing. */
+@layer sw.parts {
+	.sw-link { color: var(--sw-ink); text-decoration: underline; text-decoration-thickness: var(--sw-line-width); text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2), color var(--sw-time-2); }
+	.sw-link:hover { text-decoration-color: var(--sw-ink); }
+	/* the second voice. It keeps its line, so it is still plainly a link. */
+	.sw-link-quiet { color: var(--sw-ink-2); }
+	.sw-link-quiet:hover { color: var(--sw-ink); }
+	/* a mark after the words: an arrow out for a link that leaves this site */
+	.sw-link > .sw-icon { display: inline-block; width: 0.875em; height: 0.875em; margin-left: 0.1875em; vertical-align: -0.0625em; color: var(--sw-ink-3); }
+
+	/* a link that leads on: heavier, no line until it answers, an arrow after it */
+	.sw-link-more { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: var(--sw-leading-ui); color: var(--sw-ink); text-decoration: underline transparent; text-decoration-thickness: var(--sw-line-width); text-underline-offset: 0.2em; transition: text-decoration-color var(--sw-time-2); }
+	.sw-link-more:hover { text-decoration-color: var(--sw-ink-3); }
+	.sw-link-more > .sw-icon { width: 1rem; height: 1rem; color: var(--sw-ink-3); transition: color var(--sw-time-2); }
+	.sw-link-more:hover > .sw-icon { color: var(--sw-ink); }
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-link-more > .sw-icon { transition: color var(--sw-time-2), translate var(--sw-time-2) var(--sw-ease); }
+		.sw-link-more:hover > .sw-icon { translate: 0.1875rem 0; }
+	}
+}
+
+/* ---- lost */
+/* Lost. The page a wrong address lands on. On one side, what happened in plain words, the address
+   that was asked for, and a search. On the other, the few places most people were looking for.
+   The number is small print, as a fact. No drawing, no joke, and nothing as tall as the window. */
+@layer sw.parts {
+	.sw-lost { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-7) var(--sw-space-8); align-items: start; }
+	.sw-lost-says { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3); align-content: start; }
+	.sw-lost-says > .sw-lead { max-width: 34rem; }
+	/* the address that led nowhere, as it was typed, so that a slip in it can be seen */
+	.sw-lost-asked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; font-size: var(--sw-size-small); line-height: 1.6; color: var(--sw-ink-3); }
+	.sw-lost-asked code { min-width: 0; padding: 0.125em 0.4375em; border-radius: var(--sw-radius-1); background: var(--sw-soft); font: 0.9375em/1.4 var(--sw-mono); color: var(--sw-ink); overflow-wrap: anywhere; }
+	/* the search: one field and its button on a line */
+	.sw-lost-find { display: flex; flex-wrap: wrap; gap: var(--sw-space-2); max-width: 30rem; margin-top: var(--sw-space-3); }
+	.sw-lost-find > .sw-input-with { flex: 1 1 12rem; }
+	@media (min-width: 60rem) { .sw-lost { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+}
+
+/* ---- mark */
+/* The mark. The first letter on a square with soft corners, then the name. Both are live text in the
+   reader's own typeface, in its wide cut: there is no logo file. It is ink and the page's colour and
+   nothing else, it never tilts, and nothing is ever added to it. */
+@layer sw.parts {
+	.sw-mark { display: inline-flex; align-items: center; gap: 0.5625rem; flex: none; white-space: nowrap; color: var(--sw-ink); }
+	.sw-mark-tile { display: grid; place-items: center; flex: none; width: 1.875rem; height: 1.875rem; border-radius: 28%; background: var(--sw-ink); color: var(--sw-bg); font-size: 1.1875rem; font-weight: var(--sw-weight-mark); font-stretch: var(--sw-stretch-mark); line-height: 1; letter-spacing: 0; }
+	.sw-mark-word { font-size: 1.25rem; font-weight: var(--sw-weight-title); font-stretch: var(--sw-stretch-mark); letter-spacing: -0.03em; line-height: 1; }
+	/* what the mark is on, said small beside it: "Design system" */
+	.sw-mark-of { margin-left: 0.125rem; padding-left: 0.6875rem; border-left: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+
+	.sw-mark-lg { gap: 0.875rem; }
+	.sw-mark-lg .sw-mark-tile { width: 3.5rem; height: 3.5rem; font-size: 2.25rem; }
+	.sw-mark-lg .sw-mark-word { font-size: 2.5rem; }
+	.sw-mark-sm .sw-mark-tile { width: 1.375rem; height: 1.375rem; font-size: 0.875rem; }
+	.sw-mark-sm { gap: 0.4375rem; }
+	.sw-mark-sm .sw-mark-word { font-size: 0.9375rem; }
+	/* on a photograph, which is the same in both themes: the mark takes its dark-theme greys and
+	   keeps them, so the square is light and the letter in it is dark */
+	.sw-mark-on { color-scheme: dark; }
+}
+
+/* ---- meter */
+/* Meter. How far along, or how much of a whole: a bar of ink on the soft ground with the amount in
+   words beside it. Progress (a <progress>) is something on its way to finishing; a meter is an
+   amount that just is; steps are a count of a few. The bar never stands without its words. */
+@layer sw.parts {
+	.sw-meter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4375rem; font-size: var(--sw-size-ui); line-height: var(--sw-leading-ui); }
+	.sw-meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sw-space-4); }
+	.sw-meter-name { font-weight: var(--sw-weight-strong); }
+	.sw-meter-says { font-size: var(--sw-size-small); color: var(--sw-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+	/* the track is painted on the element and the browser's own track is made clear, so one rule serves them all */
+	.sw-meter > progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 0.5rem; border: 0; border-radius: var(--sw-radius-pill); background: var(--sw-soft-2); overflow: hidden; }
+	.sw-meter > progress::-webkit-progress-bar { background: transparent; }
+	.sw-meter > progress::-webkit-progress-value { border-radius: var(--sw-radius-pill); background: var(--sw-ink); }
+	.sw-meter > progress::-moz-progress-bar { border-radius: var(--sw-radius-pill); background: var(--sw-ink); }
+	/* not known how far: a third of the bar, standing in the middle, which moves when motion is allowed */
+	.sw-meter > progress:indeterminate { background: linear-gradient(var(--sw-ink), var(--sw-ink)) no-repeat 50% 0 / 34% 100% var(--sw-soft-2); }
+	.sw-meter > progress:indeterminate::-webkit-progress-value { background: transparent; }
+	.sw-meter > progress:indeterminate::-moz-progress-bar { background: transparent; }
+
+	/* an amount that is not on its way anywhere: role="meter", and --sw-at is how full */
+	.sw-meter-bar { height: 0.5rem; border-radius: var(--sw-radius-pill); background: linear-gradient(var(--sw-ink), var(--sw-ink)) no-repeat left / var(--sw-at, 0%) 100% var(--sw-soft-2); }
+	.sw-on-soft .sw-meter > progress, .sw-on-soft .sw-meter-bar { background-color: var(--sw-line); }
+
+	/* a count of a few: one short bar for each, ink up to and including where you are */
+	.sw-meter-steps { display: flex; gap: 0.25rem; }
+	.sw-meter-steps > li { flex: 1 1 0; height: 0.375rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft-2); }
+	.sw-meter-steps > li[aria-current], .sw-meter-steps > li:has(~ [aria-current]) { background: var(--sw-ink); }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-meter > progress::-webkit-progress-value { transition: inline-size var(--sw-time-4) var(--sw-ease); }
+		.sw-meter-bar { transition: background-size var(--sw-time-4) var(--sw-ease); }
+		.sw-meter-steps > li { transition: background-color var(--sw-time-3); }
+		.sw-meter > progress:indeterminate { animation: sw-meter-run calc(var(--sw-time-5) * 2) var(--sw-ease-cross) infinite alternate; }
+		@keyframes sw-meter-run { from { background-position: 0 0; } to { background-position: 100% 0; } }
+	}
+}
+
+/* ---- note */
+/* Note. A paragraph set apart from the text around it: something worth knowing, a tip, a warning.
+   What kind it is is said by its icon and its first words, not by a colour. No box, one rule. */
+@layer sw.parts {
+	.sw-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sw-space-3); padding: 0.125rem 0 0.125rem var(--sw-space-4); border-left: 2px solid var(--sw-ink); font-size: var(--sw-size-ui); line-height: 1.5; color: var(--sw-ink-2); }
+	.sw-note > .sw-icon { margin-top: 0.1875rem; color: var(--sw-ink); }
+	.sw-note > div > * + * { margin-top: 0.375rem; }
+	.sw-note strong, .sw-note b { font-weight: var(--sw-weight-strong); color: var(--sw-ink); }
+	.sw-note a:not([class]) { color: var(--sw-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+	/* a warning: the same note, with a broken rule */
+	.sw-note-warn { border-left-style: dashed; }
+	/* on a ground of its own, for a note that stands between two sections and not inside the text */
+	.sw-note-soft { padding: var(--sw-space-4) var(--sw-space-5); border: 0; border-radius: var(--sw-radius-2); background: var(--sw-soft); }
+
+	/* what a page says back after you did something: one plain line with a mark before it */
+	.sw-msg { display: flex; align-items: flex-start; gap: var(--sw-space-2); font-size: var(--sw-size-ui); line-height: 1.5; font-weight: var(--sw-weight-strong); }
+	.sw-msg > .sw-icon { margin-top: 0.1875rem; }
+	/* it was not there a moment ago, so it arrives: a short rise, once */
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-msg { animation: sw-msg-in var(--sw-time-3) var(--sw-ease) backwards; }
+		@keyframes sw-msg-in { from { opacity: 0; translate: 0 0.25rem; } }
+	}
+}
+
+/* ---- prose */
+/* Prose. Running text: what a post, a page of documentation or a long answer is set in.
+   Put the class on the element that holds the text and write plain HTML inside it. */
+@layer sw.parts {
+	.sw-prose { max-width: var(--sw-measure); font-size: var(--sw-size-body); line-height: var(--sw-leading-body); color: var(--sw-ink); overflow-wrap: break-word; }
+	.sw-prose > * + * { margin-top: 1.25em; }
+	.sw-prose p, .sw-prose li { text-wrap: pretty; }
+	.sw-prose h2 { margin-top: 2.25em; font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
+	.sw-prose h3 { margin-top: 1.75em; font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.015em; }
+	.sw-prose h4 { margin-top: 1.5em; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); }
+	.sw-prose h2 + *, .sw-prose h3 + *, .sw-prose h4 + * { margin-top: 0.625em; }
+	.sw-prose > :first-child { margin-top: 0; }
+	.sw-prose strong, .sw-prose b { font-weight: var(--sw-weight-strong); }
+	/* a link in running text is underlined, because a colour cannot say it */
+	.sw-prose a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2); }
+	.sw-prose a:not([class]):hover { text-decoration-color: var(--sw-ink); }
+	/* a list with a class, and the list inside a gallery, is a part of its own (rows, the bars of a chart,
+	   the pictures of a gallery): the text leaves it alone, the way it leaves a link with a class */
+	.sw-prose :is(ul, ol):not([class], .sw-gallery > ul) { padding-left: 1.375em; }
+	.sw-prose ul:not([class], .sw-gallery > ul) { list-style: disc; }
+	.sw-prose ol:not([class]) { list-style: decimal; }
+	.sw-prose :is(ul, ol):not([class], .sw-gallery > ul) > li + li { margin-top: 0.375em; }
+	.sw-prose li > ul, .sw-prose li > ol { margin-top: 0.375em; }
+	.sw-prose ul:not([class]) ul:not([class]) { list-style: circle; }
+	.sw-prose li::marker { color: var(--sw-ink-3); }
+	.sw-prose ol > li::marker { font-variant-numeric: tabular-nums; font-size: 0.875em; }
+	.sw-prose blockquote { padding-left: 1.25em; border-left: 2px solid var(--sw-ink); font-size: var(--sw-size-lead); line-height: 1.45; letter-spacing: -0.01em; }
+	.sw-prose blockquote > * + * { margin-top: 0.75em; }
+	.sw-prose blockquote cite, .sw-prose blockquote footer { display: block; font-size: var(--sw-size-small); font-style: normal; letter-spacing: 0; color: var(--sw-ink-3); }
+	.sw-prose hr { height: 0; border: 0; border-top: var(--sw-line-width) solid var(--sw-line); margin-block: 2.5em; }
+	.sw-prose img, .sw-prose video { border-radius: var(--sw-radius-2); }
+	.sw-prose figure > img, .sw-prose figure > video { width: 100%; }
+	.sw-prose figure, .sw-prose > .sw-table, .sw-prose > .sw-code { margin-block: 1.75em; }
+	.sw-prose mark { padding: 0.0625em 0.25em; border-radius: var(--sw-radius-1); background: var(--sw-soft-2); color: inherit; }
+	.sw-prose del { color: var(--sw-ink-3); }
+	.sw-prose sup { font-size: 0.75em; line-height: 0; }
+	.sw-prose figcaption { margin-top: 0.625em; font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	.sw-prose small { font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	/* text that may run the full width of what holds it: a page of documentation with wide tables */
+	.sw-prose-wide { max-width: none; }
+	.sw-prose-wide > p, .sw-prose-wide > ul, .sw-prose-wide > ol, .sw-prose-wide > blockquote, .sw-prose-wide > h2, .sw-prose-wide > h3, .sw-prose-wide > h4 { max-width: var(--sw-measure); }
+}
+
+/* ---- row */
+/* Rows and cards: how a list of things is shown. A row is one line of a list: what kind of thing it
+   is, its name, a line about it, small print at the end. A card is the same thing with its picture
+   on top. Neither has a box or a shadow. A row answers with the soft ground, a card with its name. */
+@layer sw.parts {
+	/* the head of a section: an icon, the title, a small line, and a way to see all of it at the end */
+	.sw-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--sw-space-3); margin-bottom: var(--sw-space-5); }
+	.sw-head > .sw-icon { align-self: center; color: var(--sw-ink-2); }
+	.sw-head-title { font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.2; letter-spacing: -0.025em; }
+	.sw-head-says { font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	.sw-more { display: inline-flex; align-items: center; gap: 0.3125rem; margin-left: auto; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); color: var(--sw-ink-2); white-space: nowrap; transition: color var(--sw-time-2); }
+	.sw-more:hover { color: var(--sw-ink); }
+	.sw-more > .sw-icon { transition: translate var(--sw-time-2); }
+	.sw-more:hover > .sw-icon { translate: 0.1875rem 0; }
+	/* a smaller head, for a list inside a section that already has one */
+	.sw-head-sm { margin-bottom: var(--sw-space-3); }
+	.sw-head-sm .sw-head-title { font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); letter-spacing: -0.015em; }
+
+	/* ---- rows */
+	.sw-rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+	.sw-rows > li + li { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-row { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--sw-space-4); padding: 0.875rem 0; }
+	/* a menu opened in a row has to lie over the rows after it */
+	.sw-row:has(.sw-menu[open]) { z-index: 1; }
+	.sw-row > * { flex: none; }
+	/* the words take what is left. A wrapper with no class is taken to be the words. */
+	.sw-row > .sw-row-text, .sw-row > :where(span, div):not([class]) { flex: 1 1 0; min-width: 0; }
+	/* the answer is a panel behind the row, a little wider than it, so the words do not move */
+	a.sw-row::before { content: ''; position: absolute; inset: 0 -0.75rem; z-index: -1; border-radius: var(--sw-radius-2); background: var(--sw-soft); opacity: 0; transition: opacity var(--sw-time-2); }
+	a.sw-row:hover::before { opacity: 1; }
+	/* the row you are on: the same ground, held. A row that is not a link (it holds a tick box, or buttons) can be the one too */
+	a.sw-row[aria-current]::before { opacity: 1; }
+	.sw-row[aria-current]:not(a)::before { content: ''; position: absolute; inset: 0 -0.75rem; z-index: -1; border-radius: var(--sw-radius-2); background: var(--sw-soft); }
+	a.sw-row:hover > .sw-tile { background: var(--sw-soft-2); color: var(--sw-ink); }
+	.sw-row-name { display: block; font-size: var(--sw-size-body); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.01em; }
+	.sw-row-line { display: block; margin-top: 0.125rem; font-size: var(--sw-size-ui); line-height: 1.4; color: var(--sw-ink-2); }
+	.sw-row-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.625rem; margin-top: 0.25rem; font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	.sw-row-end { display: inline-flex; align-items: center; gap: var(--sw-space-2); font-size: var(--sw-size-small); color: var(--sw-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+	a.sw-row .sw-row-end > .sw-icon { transition: translate var(--sw-time-2), color var(--sw-time-2); }
+	a.sw-row:hover .sw-row-end > .sw-icon { translate: 0.1875rem 0; color: var(--sw-ink); }
+	/* a small picture at the start, sixteen by nine */
+	.sw-row-pic { overflow: hidden; width: 6rem; aspect-ratio: 16 / 9; border-radius: var(--sw-radius-1); background: var(--sw-soft); }
+	.sw-row-pic > img { width: 100%; height: 100%; object-fit: cover; }
+	/* a number at the start, for a list that is in an order */
+	.sw-row-num { min-width: 1.5rem; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; color: var(--sw-ink-3); }
+	a.sw-row:hover > .sw-row-num { color: var(--sw-ink); }
+	/* closer together, for a long list of short things */
+	.sw-rows-tight .sw-row { padding-block: 0.5rem; gap: var(--sw-space-3); }
+	.sw-rows-tight .sw-row-name { font-size: var(--sw-size-ui); }
+	/* three to a line on a wide page with no sidebar, where one row would run the width of the window
+	   with nothing in its middle. The list measures itself and not the window: 70rem wide or more it
+	   is three columns, narrower it is one, and never two with one left over. Each row keeps a
+	   hairline over it, so the three read as one ruled line. */
+	.sw-rows-3 { grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 2 * var(--sw-gap)) / 3 - 0.0625rem, (70rem - 100%) * 999, 100%), 1fr)); column-gap: var(--sw-gap); }
+	.sw-rows-3 > li { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-rows-3 .sw-row { align-items: start; height: 100%; }
+	.sw-rows-3 a.sw-row::before { inset-inline: -0.5rem; }
+
+	/* ---- a card: the picture, then the words under it */
+	.sw-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3); align-content: start; }
+	.sw-card-pic { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--sw-radius-2); background: var(--sw-soft); }
+	.sw-card-pic > img, .sw-card-pic > video { width: 100%; height: 100%; object-fit: cover; }
+	.sw-card-pic-tall { aspect-ratio: 9 / 16; }
+	.sw-card-pic-square { aspect-ratio: 1; }
+	/* what a card shows when there is no picture: its icon on the soft ground */
+	.sw-card-draw { display: grid; place-items: center; color: var(--sw-ink-3); }
+	.sw-card-name { display: block; font-size: var(--sw-size-body); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: transparent; transition: text-decoration-color var(--sw-time-2); }
+	/* the answer is on the name. The picture is left alone. */
+	a.sw-card:hover .sw-card-name, a:hover > .sw-card-name { text-decoration-color: currentColor; }
+	.sw-card-line { display: block; margin-top: 0.25rem; font-size: var(--sw-size-ui); line-height: 1.45; color: var(--sw-ink-2); }
+	/* the one card that leads a list: the newest post beside the rows of the rest. Its name is a title. */
+	.sw-card-lead .sw-card-name { font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.2; letter-spacing: -0.025em; }
+	.sw-card-lead .sw-card-line { margin-top: 0.375rem; font-size: var(--sw-size-body); }
+	.sw-card-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; margin-top: 0.4375rem; font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	/* the picture beside the words: for the one thing at the top of a list */
+	@media (min-width: 40rem) {
+		.sw-card-side { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--sw-space-6); align-items: center; }
+		.sw-card-side .sw-card-name { font-size: var(--sw-size-h2); font-weight: var(--sw-weight-title); line-height: 1.2; letter-spacing: -0.025em; }
+		.sw-card-side .sw-card-line { margin-top: 0.5rem; font-size: var(--sw-size-body); }
+	}
+	/* a card's facts on one ruled line: what kind of thing it is at the start, with the icon for the
+	   kind, and at the far end the one fact that is a date or a number. Tags go on the line under it. */
+	.sw-card-facts { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem var(--sw-space-3); margin-top: var(--sw-space-3); padding-top: 0.625rem; border-top: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-small); line-height: 1.4; color: var(--sw-ink-3); font-variant-numeric: tabular-nums; }
+	.sw-card-facts > * { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; }
+	.sw-card-facts > :first-child { font-weight: var(--sw-weight-strong); color: var(--sw-ink-2); }
+	.sw-card-facts .sw-icon { flex: none; width: 1rem; height: 1rem; }
+	.sw-card-facts + .sw-card-notes { margin-top: 0.625rem; }
+	/* cards that stand level: said on the grid that holds them. Each card lends its rows to the grid,
+	   so a line of cards has its names on one line, and its facts, and its tags, however long one
+	   card's words run. A card here has a picture and up to four pieces under it. */
+	.sw-card-level { row-gap: 0; margin-bottom: calc(-1 * var(--sw-space-6)); }
+	.sw-card-level > .sw-card { grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; padding-bottom: var(--sw-space-6); }
+	.sw-card-level > .sw-card > :not(.sw-card-pic) { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin-top: var(--sw-space-3); }
+
+	/* ---- a few facts about a thing: what it is on the left, the answer on the right */
+	.sw-facts { display: grid; grid-template-columns: minmax(0, 1fr); }
+	.sw-facts > div { display: flex; justify-content: space-between; gap: var(--sw-space-4); padding: 0.625rem 0; border-top: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-ui); line-height: 1.4; }
+	.sw-facts > div:first-child { border-top: 0; padding-top: 0; }
+	.sw-facts > div:last-child { padding-bottom: 0; }
+	.sw-facts dt { display: inline-flex; align-items: center; gap: 0.4375rem; flex: none; color: var(--sw-ink-3); white-space: nowrap; }
+	.sw-facts dd { min-width: 0; font-weight: var(--sw-weight-strong); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+	/* side by side, each a small label over its answer: for a line of facts under a title */
+	.sw-facts-over { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--sw-space-4) var(--sw-gap); }
+	.sw-facts-over > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; padding: 0; border-top: 0; }
+	.sw-facts-over dt { font-size: var(--sw-size-small); }
+	.sw-facts-over dd { text-align: left; }
+}
+
+/* ---- share */
+/* Share. One row at the foot of a page that passes it on: copy the link, a few places by their
+   marks, and a menu that hands the page to an AI. It is a row of small buttons, not a box,
+   and a page has one of them. */
+@layer sw.parts {
+	.sw-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: var(--sw-size-ui); }
+	.sw-share-label { margin-right: var(--sw-space-2); color: var(--sw-ink-3); }
+	/* at the end of a post: a hairline above it and room to breathe */
+	.sw-share-end { margin-top: var(--sw-space-7); padding-top: var(--sw-space-5); border-top: var(--sw-line-width) solid var(--sw-line); }
+	/* what comes after the places, set off by a hairline of its own */
+	.sw-share-more { display: inline-flex; align-items: center; gap: 0.375rem; margin-left: 0.375rem; padding-left: 0.75rem; border-left: var(--sw-line-width) solid var(--sw-line); }
+}
+
+/* ---- stat */
+/* Stat. One number and what it counts. A few of them make a row. The number is large and the label
+   is small print; there is no icon unless it says what is being counted, and no number that is not
+   true. */
+@layer sw.parts {
+	.sw-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--sw-stats-min, 7.5rem), 1fr)); gap: var(--sw-space-5) var(--sw-gap); }
+	/* written label first and number second (a <dt> then a <dd>), shown the other way up */
+	.sw-stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.125rem; min-width: 0; }
+	.sw-stat-num { font-size: 1.75rem; font-weight: var(--sw-weight-title); line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--sw-ink); }
+	.sw-stat-label { font-size: var(--sw-size-small); line-height: 1.35; color: var(--sw-ink-3); transition: color var(--sw-time-2); }
+	a.sw-stat:hover .sw-stat-label { color: var(--sw-ink); }
+	/* a rule above and below, for the row under the top of a page */
+	.sw-stats-ruled { padding-block: var(--sw-space-5); border-block: var(--sw-line-width) solid var(--sw-line); }
+	/* with a tile that says what is counted: the tile first, the number and label beside it */
+	.sw-stat-with { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--sw-space-3); }
+	.sw-stat-with > .sw-tile { grid-row: 1 / span 2; }
+	.sw-stat-with > .sw-stat-num { grid-column: 2; grid-row: 1; }
+	.sw-stat-with > .sw-stat-label { grid-column: 2; grid-row: 2; }
+	a.sw-stat-with:hover > .sw-tile { background: var(--sw-soft-2); color: var(--sw-ink); }
+	/* one number on its own, as large as a title */
+	.sw-stat-lg .sw-stat-num { font-size: var(--sw-size-h1); line-height: 1.05; letter-spacing: -0.04em; }
+	.sw-stat-lg .sw-stat-label { font-size: var(--sw-size-ui); }
+
+	/* ---- a figure that is followed from one period to the next: how far it moved since the period
+	   before (sw-stat-change), and a small line of where it has been (sw-stat-line, holding a sw-spark).
+	   With either, the stat is a small grid: the number with its change beside it, the label, the line. */
+	.sw-stats:has(.sw-stat-line) { --sw-stats-min: 9.5rem; }
+	/* four of them stand four across or two by two, never three and one left over: under the width
+	   that holds four, the least a column may be jumps from a quarter of the row to a half */
+	.sw-stats:has(.sw-stat-line):has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(clamp(25% - var(--sw-gap), (4 * 9.5rem + 3 * var(--sw-gap) - 100%) * 999, 50% - var(--sw-gap)), 1fr)); }
+	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'num change' 'label label' 'line line'; align-items: baseline; justify-content: start; gap: 0.125rem var(--sw-space-2); }
+	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) > .sw-stat-num { grid-area: num; }
+	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) > .sw-stat-label { grid-area: label; }
+	/* which way and how far, never whether that is good: there is no colour to say it with */
+	.sw-stat-change { grid-area: change; display: inline-flex; align-items: center; gap: 0.1875rem; min-width: 0; font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); line-height: 1.2; color: var(--sw-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.sw-stat-change > .sw-icon { flex: none; width: 0.875rem; height: 0.875rem; }
+	.sw-stat-line { grid-area: line; margin-top: var(--sw-space-3); }
+	.sw-stat-line > .sw-spark { display: block; width: 100%; height: 1.75rem; }
+}
+
+/* ---- steps */
+/* Steps. A few things done in an order, the number first. The list counts itself, so a step can be
+   added in the middle without renumbering anything. For things that happened at a time, use the
+   timeline. */
+@layer sw.parts {
+	.sw-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-5); counter-reset: sw-step; }
+	.sw-steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.125rem var(--sw-space-4); align-content: start; counter-increment: sw-step; }
+	.sw-steps > li::before { content: counter(sw-step); grid-row: 1 / span 3; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--sw-radius-1); background: var(--sw-soft); color: var(--sw-ink); font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+	.sw-steps > li > * { grid-column: 2; }
+	.sw-step-name { padding-top: 0.25rem; font-size: var(--sw-size-body); font-weight: var(--sw-weight-strong); line-height: 1.35; }
+	.sw-step-says { max-width: var(--sw-measure); font-size: var(--sw-size-ui); line-height: 1.5; color: var(--sw-ink-2); }
+	.sw-step-says + .sw-step-says, .sw-steps > li > .sw-code, .sw-steps > li > .sw-btns { margin-top: var(--sw-space-2); }
+	/* the step you are on is ink; the ones before it can be marked done */
+	.sw-steps > li[aria-current]::before { background: var(--sw-ink); color: var(--sw-bg); }
+	.sw-steps > li[data-done] .sw-step-name { color: var(--sw-ink-2); }
+	/* side by side, the number above: three or four steps said at a glance */
+	.sw-steps-across { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--sw-space-6) var(--sw-gap); }
+	.sw-steps-across > li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+	.sw-steps-across > li::before { grid-row: auto; margin-bottom: var(--sw-space-2); }
+	.sw-steps-across > li > * { grid-column: 1; }
+	.sw-steps-across .sw-step-name { padding-top: 0; }
+}
+
+/* ---- table */
+/* Table. For things that have the same few facts each. Rules between rows, none between columns,
+   no stripes. On a narrow screen the table scrolls sideways inside its own box; the page does not.
+   A table in a tool is also worked: its rows are sorted, ticked, pressed and paged through. That is
+   sw-table-work, at the foot of this file. */
+@layer sw.parts {
+	.sw-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+	.sw-table table { width: 100%; font-size: var(--sw-size-ui); line-height: 1.45; }
+	.sw-table th, .sw-table td { padding: 0.75rem 1rem 0.75rem 0; text-align: left; vertical-align: top; border-bottom: var(--sw-line-width) solid var(--sw-line); }
+	.sw-table th:last-child, .sw-table td:last-child { padding-right: 0; }
+	.sw-table thead th { padding-top: 0; font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); color: var(--sw-ink-3); white-space: nowrap; border-bottom-color: var(--sw-ink); }
+	.sw-table tbody th { font-weight: var(--sw-weight-strong); }
+	.sw-table tbody tr:last-child > * { border-bottom: 0; }
+	.sw-table td.sw-num, .sw-table th.sw-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.sw-table code { font: 0.8125rem/1.4 var(--sw-mono); padding: 0.125em 0.375em; border-radius: var(--sw-radius-1); background: var(--sw-soft); white-space: nowrap; }
+	/* rows you can press answer with the soft ground */
+	.sw-table-press tbody tr { transition: background-color var(--sw-time-2); }
+	.sw-table-press tbody tr:hover { background: var(--sw-soft); }
+	.sw-table-tight th, .sw-table-tight td { padding-block: 0.5rem; }
+
+	/* a head you can press to put the rows in its order. The cell says which way with aria-sort, and
+	   the arrow follows: down for descending, turned over for ascending. */
+	.sw-table-sort { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: var(--sw-radius-1); color: inherit; font: inherit; cursor: pointer; transition: color var(--sw-time-2); }
+	.sw-table-sort:hover, .sw-table th[aria-sort] > .sw-table-sort { color: var(--sw-ink); }
+	.sw-table-sort > .sw-icon { flex: none; width: 0.875rem; height: 0.875rem; }
+	.sw-table th[aria-sort='ascending'] > .sw-table-sort > .sw-icon { rotate: 180deg; }
+	.sw-table th.sw-num > .sw-table-sort { flex-direction: row-reverse; }
+
+	/* a number drawn as well as written: a thin bar in the cell beside it, --v out of --of */
+	.sw-table td.sw-table-bar { width: 28%; min-width: 4rem; vertical-align: middle; }
+	.sw-table-bar > i { display: block; width: calc(var(--v) / var(--of, 100) * 100%); min-width: 2px; height: 0.5rem; border-radius: 0 var(--sw-radius-1) var(--sw-radius-1) 0; background: var(--sw-ink); }
+
+	/* what a row is about, when that is a person or a thing with a picture: a face or a tile, the name, a line under it */
+	.sw-table-name { display: flex; align-items: center; gap: 0.625rem; min-width: 0; color: var(--sw-ink); text-align: left; }
+	.sw-table tr:has(.sw-table-name) > :is(th, td) { vertical-align: middle; }
+	.sw-table-name > span:last-child { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+	.sw-table-name b { font-weight: var(--sw-weight-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: transparent; transition: text-decoration-color var(--sw-time-2); }
+	:is(a, button).sw-table-name { cursor: pointer; }
+	:is(a, button).sw-table-name:hover b { text-decoration-color: currentColor; }
+	.sw-table-name small { overflow: hidden; font-size: var(--sw-size-small); font-weight: var(--sw-weight-body); color: var(--sw-ink-3); text-overflow: ellipsis; white-space: nowrap; }
+
+	/* ---- a table that is worked. sw-table-work holds four things in this order: the tools (a search,
+	   a filter), the table, what can be done with the ticked rows, and the foot (how many, and the way
+	   to the next page). The third takes the place of the first while any row is ticked, so nothing
+	   moves; it is written after the table so that it can count the ticks. */
+	.sw-table-work { container: sw-table / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-4); }
+	.sw-table-work > :first-child { counter-reset: sw-table-picked; }
+	.sw-table-tools, .sw-table-picked { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-space-2) var(--sw-space-3); min-height: var(--sw-control); }
+	.sw-table-tools > .sw-input-with { flex: 1 1 12rem; max-width: 20rem; }
+	.sw-table-picked { visibility: hidden; font-size: var(--sw-size-ui); }
+	.sw-table-work:has(tbody .sw-table-pick input:checked) > .sw-table-picked { visibility: visible; }
+	.sw-table-work:has(tbody .sw-table-pick input:checked) > .sw-table-tools { visibility: hidden; }
+	/* how many rows are ticked: the stylesheet counts them, so the number is right with no script */
+	.sw-table-count { font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; }
+	.sw-table-count::before { content: counter(sw-table-picked) ' '; }
+
+	/* the rows stand a little inside their ground, like a row in a list, and the words still start at the page's edge */
+	.sw-table-work > .sw-table { margin-inline: -0.75rem; }
+	.sw-table-work :is(th, td) { vertical-align: middle; }
+	.sw-table-work :is(th, td):first-child { padding-left: 0.75rem; }
+	.sw-table-work :is(th, td):last-child { padding-right: 0.75rem; }
+	.sw-table-work tbody tr { transition: background-color var(--sw-time-2); }
+	.sw-table-work tbody tr:hover { background: var(--sw-soft); }
+	/* the cell that holds a row's tick box, and the one in the head that stands for all of them */
+	.sw-table :is(th, td).sw-table-pick { width: 2.75rem; padding-right: 0.75rem; }
+	.sw-table-pick > .sw-check { display: flex; padding-block: 0; }
+	.sw-table-work tbody tr:has(.sw-table-pick input:checked) { background: var(--sw-soft); counter-increment: sw-table-picked; }
+	/* the row whose details are open beside the table: its link carries aria-current, and the row gets an edge of ink */
+	.sw-table-work tbody tr:has([aria-current]) { background: var(--sw-soft); }
+	.sw-table-work tbody tr:has([aria-current]) > :first-child { box-shadow: inset var(--sw-ring) 0 0 var(--sw-ink); }
+
+	.sw-table-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sw-space-2) var(--sw-space-4); font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); font-variant-numeric: tabular-nums; }
+	/* a column that is only shown where there is room for it: on a phone the row keeps its name and one fact */
+	@container sw-table (max-width: 34rem) {
+		.sw-table-extra { display: none; }
+	}
+}
+
+/* ---- tag */
+/* Tag. A word or two that sorts a thing: a topic, a kind, a state. Small, and never the loudest
+   thing in a row. As a link or a button it filters; chosen, it turns to ink. */
+@layer sw.parts {
+	.sw-tag { display: inline-flex; align-items: center; gap: 0.3125rem; height: 1.625rem; padding: 0 0.625rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink-2); font-size: var(--sw-size-caption); font-weight: 500; line-height: 1; white-space: nowrap; }
+	.sw-tag .sw-icon { width: 0.875rem; height: 0.875rem; }
+	a.sw-tag, button.sw-tag { cursor: pointer; transition: background-color var(--sw-time-2), color var(--sw-time-2); }
+	a.sw-tag:hover, button.sw-tag:hover { background: var(--sw-soft-2); color: var(--sw-ink); }
+	.sw-tag[aria-current], .sw-tag[aria-pressed='true'] { background: var(--sw-ink); color: var(--sw-bg); }
+	/* with an outline and no ground: for a tag that sits on the soft ground, or one that should whisper */
+	.sw-tag-line { background: transparent; border: var(--sw-line-width) solid var(--sw-line); }
+	a.sw-tag-line:hover, button.sw-tag-line:hover { background: var(--sw-soft); }
+	.sw-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+
+	/* a count beside a word: how many, and nothing else */
+	.sw-count { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 0.375rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink-2); font-size: 0.6875rem; font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+	.sw-count-ink { background: var(--sw-ink); color: var(--sw-bg); }
+}

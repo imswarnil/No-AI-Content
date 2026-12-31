@@ -1,45 +1,22 @@
 /**
- * NAC icon set. Stroke icons follow one grammar: 24px grid, 1.8px round
- * stroke, no fill. Brand glyphs (share targets) are filled paths.
- * All inherit currentColor so tokens control every color.
+ * NAC icon set. Stroke icons follow one grammar: a 24px grid, round strokes,
+ * no fill, sized and weighted by the design system's sw-icon class. Brand
+ * glyphs (share targets) are filled paths. All take the colour of the words
+ * beside them. Pass sw-icon-sm, sw-icon-xs or sw-icon-lg for another size.
  */
 
-type IconProps = { size?: number; className?: string };
+type IconProps = { className?: string };
 
-function Stroke({ size = 18, className, children }: IconProps & { children: React.ReactNode }) {
+function Stroke({ className = "", children }: IconProps & { children: React.ReactNode }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-      focusable="false"
-    >
+    <svg viewBox="0 0 24 24" className={`sw-icon ${className}`.trim()} aria-hidden focusable="false">
       {children}
     </svg>
   );
 }
 
-function Brand({ size = 18, className, children }: IconProps & { children: React.ReactNode }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden
-      focusable="false"
-    >
-      {children}
-    </svg>
-  );
+function Brand({ className = "", children }: IconProps & { children: React.ReactNode }) {
+  return <Stroke className={`sw-brand ${className}`.trim()}>{children}</Stroke>;
 }
 
 /* ---------- UI icons ---------- */
@@ -69,13 +46,6 @@ export const IconScale = (p: IconProps) => (
   </Stroke>
 );
 
-export const IconShieldCheck = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.94a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    <path d="m9 12 2 2 4-4" />
-  </Stroke>
-);
-
 export const IconStamp = (p: IconProps) => (
   <Stroke {...p}>
     <path d="M5 22h14" />
@@ -88,32 +58,6 @@ export const IconSearch = (p: IconProps) => (
   <Stroke {...p}>
     <circle cx="11" cy="11" r="8" />
     <path d="m21 21-4.3-4.3" />
-  </Stroke>
-);
-
-export const IconUsers = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-  </Stroke>
-);
-
-export const IconLeaf = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-  </Stroke>
-);
-
-export const IconFileText = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-    <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-    <path d="M10 9H8" />
-    <path d="M16 13H8" />
-    <path d="M16 17H8" />
   </Stroke>
 );
 
@@ -169,37 +113,11 @@ export const IconArrowRight = (p: IconProps) => (
   </Stroke>
 );
 
-export const IconBook = (p: IconProps) => (
-  <Stroke {...p}>
-    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-  </Stroke>
-);
-
-export const IconRobot = (p: IconProps) => (
-  <Stroke {...p}>
-    <rect x="3" y="8" width="18" height="12" rx="3" />
-    <path d="M12 5V2.5" />
-    <circle cx="12" cy="5" r="1.4" />
-    <path d="M8.5 13v1.5" />
-    <path d="M15.5 13v1.5" />
-    <path d="M1.5 12.5v3" />
-    <path d="M22.5 12.5v3" />
-  </Stroke>
-);
-
 export const IconAlert = (p: IconProps) => (
   <Stroke {...p}>
     <path d="M12 3.5 1.8 20.2a1 1 0 0 0 .86 1.5h18.68a1 1 0 0 0 .86-1.5z" />
     <path d="M12 9.5v4.5" />
     <path d="M12 17.8h.01" />
-  </Stroke>
-);
-
-export const IconHelp = (p: IconProps) => (
-  <Stroke {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M9.2 9.3a2.9 2.9 0 0 1 5.63.97c0 1.94-2.9 2.9-2.9 2.9" />
-    <path d="M12 17.2h.01" />
   </Stroke>
 );
 
@@ -222,16 +140,6 @@ export const IconVolumeMute = (p: IconProps) => (
     <path d="M11 4.7 6.5 8.5H3v7h3.5l4.5 3.8z" />
     <path d="m16 9.5 5 5" />
     <path d="m21 9.5-5 5" />
-  </Stroke>
-);
-
-export const IconGlobe = (p: IconProps) => (
-  <Stroke {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M2.4 9h19.2" />
-    <path d="M2.4 15h19.2" />
-    <path d="M12 2a15.5 15.5 0 0 1 0 20" />
-    <path d="M12 2a15.5 15.5 0 0 0 0 20" />
   </Stroke>
 );
 
@@ -293,6 +201,28 @@ export const IconGithub = (p: IconProps) => (
   <Brand {...p}>
     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 2.89-.39c.98 0 1.97.13 2.89.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.02 2.79-.02 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
   </Brand>
+);
+
+export const IconMenu = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 6h16" />
+    <path d="M4 12h16" />
+    <path d="M4 18h16" />
+  </Stroke>
+);
+
+export const IconPause = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M9 5v14" />
+    <path d="M15 5v14" />
+  </Stroke>
+);
+
+export const IconReplay = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  </Stroke>
 );
 
 /* ---------- Share brand glyphs ---------- */

@@ -53,123 +53,134 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="page">
-      <div className="stack">
-        <header className="page-head">
-          <div>
-            <h1>Usage dashboard</h1>
-            <p className="page-sub">Sites currently embedding your No AI Content badge.</p>
-          </div>
-        </header>
+    <div className="sw-wrap">
+      <header className="sw-hero">
+        <h1 className="sw-hero-title">Usage dashboard</h1>
+        <p className="sw-hero-line">For whoever runs this copy of NAC: every site that has loaded the badge.</p>
+      </header>
 
-      <div className="card">
-        <label>Admin token</label>
-        <div className="input-row">
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Your ADMIN_TOKEN"
-            onKeyDown={(e) => e.key === "Enter" && load(token)}
-          />
-          <button className="btn primary" onClick={() => load(token)} disabled={loading}>
-            {loading ? "Loading…" : "Load"}
-          </button>
-        </div>
-        {error && (
-          <p className="form-error">
-            <IconAlert size={15} /> {error}
+      <form
+        className="sw-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          load(token);
+        }}
+      >
+        <div className="sw-field">
+          <label className="sw-label" htmlFor="nac-token">
+            Admin token
+          </label>
+          <div className="sw-ask">
+            <input
+              className="sw-input"
+              id="nac-token"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby="nac-token-help"
+            />
+            <button type="submit" className="sw-btn sw-btn-ink" disabled={loading}>
+              {loading ? "Opening" : "Open"}
+            </button>
+          </div>
+          {error && (
+            <p className="sw-error" role="alert">
+              <IconAlert />
+              {error === "unauthorized" ? "That token is not right." : `The list did not load: ${error}.`}
+            </p>
+          )}
+          <p className="sw-help" id="nac-token-help">
+            The ADMIN_TOKEN set on the server. This browser remembers it.
           </p>
-        )}
-      </div>
+        </div>
+      </form>
 
       {data && (
         <>
-          <div className="stat-grid">
-            <div className="stat">
-              <div className="num">{data.count}</div>
-              <div className="lbl">Sites using the badge</div>
-            </div>
-            <div className="stat">
-              <div className="num">{data.totalHits.toLocaleString()}</div>
-              <div className="lbl">Total badge loads</div>
-            </div>
-            <div className="stat">
-              <div className="num">
-                {data.sites.filter((s) => isRecent(s.last_seen)).length}
-              </div>
-              <div className="lbl">Active in last 7 days</div>
-            </div>
-          </div>
+          <dl className="sw-stats sw-stats-ruled nac-stats">
+            <Stat label="Sites with the badge" n={data.count} />
+            <Stat label="Badge loads" n={data.totalHits} />
+            <Stat label="Seen in the last 7 days" n={data.sites.filter((s) => isRecent(s.last_seen)).length} />
+          </dl>
 
-          <div className="panel">
-            <div className="panel-head">
-              <h2>Embedding sites</h2>
-              <span className="badge">{data.sites.length}</span>
+          <section>
+            <div className="sw-head">
+              <h2 className="sw-head-title">Sites</h2>
             </div>
             {data.sites.length === 0 ? (
-              <div className="panel-body">
-                <p className="muted">No sites yet. Once someone embeds the widget, they’ll appear here.</p>
-              </div>
+              <p className="sw-quiet">No site has loaded the badge yet.</p>
             ) : (
-              <div className="table-wrap">
+              <div className="sw-table" tabIndex={0} role="region" aria-label="Sites">
                 <table>
                   <thead>
                     <tr>
-                      <th>Domain</th>
-                      <th>Author</th>
-                      <th>Directory</th>
-                      <th>Loads</th>
-                      <th>First seen</th>
-                      <th>Last seen</th>
+                      <th scope="col">Site</th>
+                      <th scope="col">Author</th>
+                      <th scope="col">On the roll</th>
+                      <th scope="col" className="sw-num">
+                        Loads
+                      </th>
+                      <th scope="col">First seen</th>
+                      <th scope="col">Last seen</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.sites.map((s) => (
-                      <tr key={s.domain}>
-                        <td>
-                          <a href={`https://${s.domain}`} target="_blank" rel="noreferrer">
-                            {s.domain}
-                          </a>
-                        </td>
-                        <td>{s.author || <span className="muted">—</span>}</td>
-                        <td>
-                          {listedInDirectory(s) ? (
-                            <span
-                              className="cell-flag"
-                              title={s.has_widget ? "Widget found on homepage" : "Not verified yet / recent badge loads"}
-                            >
-                              <IconCheck size={14} /> listed
+                    {data.sites.map((s) => {
+                      const listed = listedInDirectory(s);
+                      return (
+                        <tr key={s.domain}>
+                          <th scope="row">
+                            <a className="sw-link" href={`https://${s.domain}`} target="_blank" rel="noreferrer">
+                              {s.domain}
+                            </a>
+                          </th>
+                          <td>{s.author || <span className="sw-quiet">Not given</span>}</td>
+                          <td
+                            title={
+                              !listed
+                                ? "Not on its front page, and not loaded in the last 7 days"
+                                : s.has_widget
+                                  ? "Found on its front page"
+                                  : "Not checked yet, or loaded in the last 7 days"
+                            }
+                          >
+                            <span className="nac-flag">
+                              {listed ? <IconCheck className="sw-icon-sm" /> : <IconX className="sw-icon-sm" />}
+                              {listed ? "Listed" : "Hidden"}
                             </span>
-                          ) : (
-                            <span
-                              className="cell-flag muted"
-                              title="Widget not found on homepage and no badge loads in 7 days"
-                            >
-                              <IconX size={14} /> hidden
-                            </span>
-                          )}
-                        </td>
-                        <td>{Number(s.hits).toLocaleString()}</td>
-                        <td className="muted">{fmt(s.first_seen)}</td>
-                        <td className="muted">{fmt(s.last_seen)}</td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="sw-num">{Number(s.hits).toLocaleString("en")}</td>
+                          <td className="nac-date">{fmt(s.first_seen)}</td>
+                          <td className="nac-date">{fmt(s.last_seen)}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
+          </section>
         </>
       )}
-      </div>
+    </div>
+  );
+}
+
+function Stat({ label, n }: { label: string; n: number }) {
+  return (
+    <div className="sw-stat">
+      <dt className="sw-stat-label">{label}</dt>
+      <dd className="sw-stat-num">{n.toLocaleString("en")}</dd>
     </div>
   );
 }
 
 function fmt(iso: string) {
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function isRecent(iso: string) {

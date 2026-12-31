@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { IconPause, IconPlay, IconReplay, IconVolume, IconVolumeMute, IconX } from "./icons";
 
 /**
  * The "What is this?" explainer: a whiteboard-scribe animation.
@@ -40,7 +42,7 @@ function cell(i: number) {
   return { x: 60 + (i % 3) * 640, y: 60 + Math.floor(i / 3) * 660 };
 }
 
-type Stroke = { d: string; accent?: "green" | "red"; width?: number };
+type Stroke = { d: string; accent?: "green"; width?: number };
 type Chapter = {
   id: string;
   strokes: Stroke[];
@@ -118,7 +120,7 @@ const CHAPTERS: Chapter[] = [
       { d: "M290 235h70l20 20v120h-90z" },
       { d: "M360 235v20h20" },
       { d: "M310 290h50M310 312h50M310 334h50" },
-      { d: "M405 265l38 38M443 265l-38 38", accent: "red", width: 7 },
+      { d: "M405 265l38 38M443 265l-38 38", width: 7 },
     ],
   },
   {
@@ -178,7 +180,7 @@ const CHAPTERS: Chapter[] = [
     id: "close",
     at: 7,
     lines: ["NO AI CONTENT"],
-    note: "Look for the seal — then go and read the people behind it.",
+    note: "Look for the seal, then go and read the people behind it.",
     narration:
       "This is the seal. No A-I content. If a human wrote it, they can say so — look for the mark, and go find the people behind it.",
     strokes: [
@@ -191,9 +193,23 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
-const INK = "#15171a";
+/* The board is white in both themes: it is a whiteboard, and the covers that
+   hide unwritten words have to be the board's colour. So these are the design
+   system's light values, plus NAC's seal green. */
+const INK = "#111112";
+const INK_2 = "#52535a";
 const GREEN = "#157a45";
-const RED = "#c0392b";
+
+/** An aside, cut into lines that stay inside their own cell. */
+function wrapNote(note = "", max = 42): string[] {
+  const out: string[] = [];
+  for (const word of note.split(" ")) {
+    const last = out[out.length - 1];
+    if (last && last.length + word.length < max) out[out.length - 1] = `${last} ${word}`;
+    else if (word) out.push(word);
+  }
+  return out;
+}
 
 /* Timing. Tuned so the whole board takes roughly 40s, which is about as long
    as anyone will watch — Skip and the scrubber are there for everyone else. */
@@ -262,7 +278,8 @@ function frame(b: Box): Box {
   return { x, y, w, h };
 }
 
-export default function StoryCanvas({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function StoryCanvas({ onClose }: { onClose: () => void }) {
+  const boxRef = useRef<HTMLDialogElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const penRef = useRef<SVGGElement>(null);
   const pathRefs = useRef<(SVGPathElement | null)[]>([]);
@@ -296,29 +313,18 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     const c = cell(ch.at ?? ci);
     ch.strokes.forEach((s) => strokeList.push({ s, ox: c.x, oy: c.y }));
     ch.lines.forEach((line, li) => {
-      textList.push({ text: line, x: c.x + 40, y: c.y + 430 + li * 56, size: 46, weight: 700 });
+      textList.push({ text: line, x: c.x + 40, y: c.y + 430 + li * 50, size: 40, weight: 700 });
     });
-    if (ch.note) {
+    wrapNote(ch.note).forEach((line, li) => {
       textList.push({
-        text: ch.note,
+        text: line,
         x: c.x + 40,
-        y: c.y + 430 + ch.lines.length * 56 + 14,
-        size: 26,
-        weight: 500,
+        y: c.y + 430 + ch.lines.length * 50 + li * 32,
+        size: 24,
+        weight: 400,
       });
-    }
+    });
   });
-
-  // Load the marker face only when the player is actually opened — it exists
-  // for this one overlay and shouldn't cost every other page a request.
-  useEffect(() => {
-    if (!open || document.getElementById("nac-scribe-font")) return;
-    const l = document.createElement("link");
-    l.id = "nac-scribe-font";
-    l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap";
-    document.head.appendChild(l);
-  }, [open]);
 
   /** Paint every element for a given moment on the clock. */
   const paint = useCallback((t: number) => {
@@ -376,20 +382,23 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     }
   }, []);
 
-  /* Measure, then build the schedule. Text has to be measured after the font
-     resolves or every cover rect is sized for the fallback face. */
+  /* A modal <dialog>: the browser keeps the keyboard inside it and closes it on
+     Escape. It opens before anything is measured, because nothing inside a shut
+     dialog has a size, and it gives the focus back where it came from. */
   useLayoutEffect(() => {
-    if (!open) return;
-    let cancelled = false;
+    const box = boxRef.current;
+    const from = document.activeElement as HTMLElement | null;
+    box?.showModal();
+    return () => {
+      box?.close();
+      from?.focus?.();
+    };
+  }, []);
 
-    async function build() {
-      try {
-        await (document as any).fonts?.ready;
-      } catch {
-        /* measuring against the fallback is still better than not running */
-      }
-      if (cancelled) return;
-
+  /* Measure, then build the schedule. The words are set in the reader's own
+     typeface, so there is no font to wait for. */
+  useLayoutEffect(() => {
+    function build() {
       reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const list: Act[] = [];
@@ -436,7 +445,7 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
         // The chapter speaks as its words start being written.
         cueList.push({ t, text: ch.narration });
 
-        const lineCount = ch.lines.length + (ch.note ? 1 : 0);
+        const lineCount = ch.lines.length + wrapNote(ch.note).length;
         for (let n = 0; n < lineCount; n += 1) {
           const el = textRefs.current[ti];
           const w = el ? el.getComputedTextLength() : 200;
@@ -473,15 +482,12 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     }
 
     build();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, paint]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [paint]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // The clock.
   useEffect(() => {
-    if (!open || !ready) return;
+    if (!ready) return;
 
     if (reduced.current) {
       clock.current = total.current;
@@ -520,18 +526,17 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     };
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
-  }, [open, ready, playing, paint, muted]);
+  }, [ready, playing, paint, muted]);
 
   /* Narration follows the transport. Pausing the animation while a sentence
      keeps talking over a frozen board is the kind of detail that makes a thing
      feel broken. */
   useEffect(() => {
-    if (!open) return;
     const synth = window.speechSynthesis;
     if (!synth) return;
     if (playing) synth.resume();
     else synth.pause();
-  }, [open, playing]);
+  }, [playing]);
 
   // Remember the choice, and re-speak the current chapter when unmuting.
   useEffect(() => {
@@ -553,24 +558,13 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     }
   }, []);
 
-  // Reset whenever the player is opened.
+  // The space bar plays and pauses. The page behind stays where it is.
   useEffect(() => {
-    if (!open) return;
-    clock.current = 0;
-    setProgress(0);
-    setDone(false);
-    setPlaying(true);
-  }, [open]);
-
-  // Escape closes; the page behind must not scroll while this is up.
-  useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === " ") {
-        e.preventDefault();
-        setPlaying((p) => !p);
-      }
+      // On a button or the slider, the space bar already means something.
+      if (e.key !== " " || (e.target as Element).closest("button, input, a")) return;
+      e.preventDefault();
+      setPlaying((p) => !p);
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -581,7 +575,7 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
       // Closing the player must stop the voice; speech outlives the component.
       hush();
     };
-  }, [open, onClose]);
+  }, []);
 
   const seek = (p: number) => {
     clock.current = total.current * p;
@@ -593,18 +587,24 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
     spoken.current = -1;
   };
 
-  if (!open) return null;
-
   let si = -1;
   let ti = -1;
 
   return (
-    <div className="scribe" role="dialog" aria-modal="true" aria-label="What is NAC?">
-      <div className="scribe-board">
+    <dialog
+      ref={boxRef}
+      className="nac-story"
+      data-sw-theme="light"
+      aria-label="What is NAC?"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <div className="nac-story-board">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
-          className="scribe-svg"
           aria-hidden
           focusable="false"
         >
@@ -623,7 +623,7 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
                       }}
                       d={s.d}
                       fill="none"
-                      stroke={s.accent === "green" ? GREEN : s.accent === "red" ? RED : INK}
+                      stroke={s.accent === "green" ? GREEN : INK}
                       strokeWidth={s.width ?? 5}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -650,10 +650,10 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
                   }}
                   x={tl.x}
                   y={tl.y}
-                  fontFamily="'Caveat', ui-rounded, cursive"
+                  fontFamily="var(--sw-font)"
                   fontSize={tl.size}
                   fontWeight={tl.weight}
-                  fill={tl.size > 30 ? INK : "#5b6672"}
+                  fill={tl.size > 30 ? INK : INK_2}
                 >
                   {tl.text}
                 </text>
@@ -674,15 +674,15 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
           {/* The marker. Its tip is the origin, so positioning is just a
               translate to the point currently being drawn. */}
           <g ref={penRef} style={{ opacity: 0 }} aria-hidden>
-            <path d="M0 0 L10 -26 L28 -16 L14 6 Z" fill="#2b2b2b" />
-            <path d="M12 -24 L34 -62 a10 10 0 0 1 16 9 L30 -14 Z" fill="#3d4450" />
+            <path d="M0 0 L10 -26 L28 -16 L14 6 Z" fill={INK} />
+            <path d="M12 -24 L34 -62 a10 10 0 0 1 16 9 L30 -14 Z" fill={INK_2} />
             <circle cx="2" cy="1" r="3" fill={INK} />
           </g>
         </svg>
       </div>
 
       {/* The same story as text, for anyone not watching it drawn. */}
-      <div className="scribe-sr">
+      <div className="sw-sr">
         {CHAPTERS.map((ch) => (
           <p key={ch.id}>
             {ch.lines.join(" ")} {ch.note ?? ""}
@@ -690,29 +690,29 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
         ))}
       </div>
 
-      <button className="scribe-x" onClick={onClose} aria-label="Close">
-        ✕
-      </button>
-
-      <div className="scribe-bar">
+      <div className="nac-story-bar">
         <button
-          className="scribe-btn"
-          onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Pause" : "Play"}
+          type="button"
+          className="sw-btn sw-btn-icon"
+          onClick={() => {
+            if (done) seek(0);
+            setPlaying((p) => !p);
+          }}
+          aria-label={playing ? "Pause" : done ? "Play again" : "Play"}
         >
-          {playing ? "❚❚" : "▶"}
+          {playing ? <IconPause /> : done ? <IconReplay /> : <IconPlay />}
         </button>
         <button
-          className={`scribe-btn ${muted ? "" : "on"}`}
+          type="button"
+          className="sw-btn sw-btn-icon"
           onClick={() => setMuted((m) => !m)}
-          aria-pressed={!muted}
-          aria-label={muted ? "Turn narration on" : "Turn narration off"}
-          title={muted ? "Narration off" : "Narration on"}
+          aria-label={muted ? "Turn the voice on" : "Turn the voice off"}
+          title={muted ? "Voice is off" : "Voice is on"}
         >
-          {muted ? "🔇" : "🔊"}
+          {muted ? <IconVolumeMute /> : <IconVolume />}
         </button>
         <input
-          className="scribe-seek"
+          className="nac-seek"
           type="range"
           min={0}
           max={1000}
@@ -721,34 +721,17 @@ export default function StoryCanvas({ open, onClose }: { open: boolean; onClose:
             setPlaying(false);
             seek(Number(e.target.value) / 1000);
           }}
-          aria-label="Scrub the animation"
+          aria-label="Move through the story"
         />
-        {done ? (
-          <a className="scribe-cta" href="/badge" onClick={onClose}>
-            Get the badge
-          </a>
-        ) : (
-          <button
-            className="scribe-btn wide"
-            onClick={() => {
-              setPlaying(false);
-              seek(1);
-            }}
-          >
-            Skip
-          </button>
+        {done && (
+          <Link className="sw-btn sw-btn-ink" href="/badge">
+            Make your badge
+          </Link>
         )}
-        <button
-          className="scribe-btn"
-          onClick={() => {
-            seek(0);
-            setPlaying(true);
-          }}
-          aria-label="Replay"
-        >
-          ↻
+        <button type="button" className="sw-btn sw-btn-icon" onClick={onClose} aria-label="Close the story">
+          <IconX />
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

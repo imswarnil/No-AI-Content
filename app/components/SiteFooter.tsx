@@ -1,28 +1,27 @@
 import Link from "next/link";
-import { IconGithub } from "./icons";
-import { SealMark, REPO } from "./SiteHeader";
+import { SealMark, REPO } from "./SealMark";
 
-const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
-  {
-    title: "The project",
-    links: [
-      { href: "/manifesto", label: "Manifesto" },
-      { href: "/eligibility", label: "What counts as human-written" },
-      { href: "/#styles", label: "Badge styles" },
-    ],
-  },
+const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Use it",
     links: [
-      { href: "/badge", label: "Create your badge" },
+      { href: "/badge", label: "Make your badge" },
+      { href: "/#styles", label: "The nine styles" },
       { href: "/browse", label: "Browse the roll" },
+    ],
+  },
+  {
+    title: "The project",
+    links: [
+      { href: "/eligibility", label: "What counts as human" },
+      { href: "/manifesto", label: "Manifesto" },
     ],
   },
   {
     title: "Open source",
     links: [
-      { href: REPO, label: "Source on GitHub", external: true },
-      { href: `${REPO}/blob/main/LICENSE`, label: "MIT licence", external: true },
+      { href: REPO, label: "Source on GitHub" },
+      { href: `${REPO}/blob/main/LICENSE`, label: "MIT licence" },
       { href: "/dashboard", label: "Usage dashboard" },
     ],
   },
@@ -30,50 +29,47 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
 
 export default function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer-inner">
-        <div className="footer-brand">
-          <Link className="brand" href="/">
-            <SealMark size={26} />
-            <span className="brand-text">
-              <strong>NAC</strong>
-              <span>No AI Content</span>
-            </span>
-          </Link>
-          <p>
-            A badge for people who still write their own words. Free, open source, and
-            privacy-first — only the embedding domain is recorded. No cookies, no visitor
-            tracking.
-          </p>
+    <footer className="sw-foot">
+      <div className="sw-wrap">
+        <div className="nac-foot">
+          <div className="sw-stack sw-stack-3">
+            <Link className="sw-mark sw-mark-sm" href="/">
+              <SealMark />
+              <span className="sw-mark-word">NAC</span>
+              <span className="sw-mark-of">No AI Content</span>
+            </Link>
+            <p>
+              A badge for people who still write their own words. It records the site it is on, and
+              nothing about the people who read it.
+            </p>
+          </div>
+          <div className="sw-foot-grid">
+            {COLUMNS.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h2 className="sw-foot-title">{col.title}</h2>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      {l.href.startsWith("/") ? (
+                        <Link href={l.href}>{l.label}</Link>
+                      ) : (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
-
-        {COLUMNS.map((col) => (
-          <nav className="footer-col" key={col.title} aria-label={col.title}>
-            <h2>{col.title}</h2>
-            <ul>
-              {col.links.map((l) =>
-                l.external ? (
-                  <li key={l.href}>
-                    <a href={l.href} target="_blank" rel="noopener noreferrer">
-                      {l.label}
-                    </a>
-                  </li>
-                ) : (
-                  <li key={l.href}>
-                    <Link href={l.href}>{l.label}</Link>
-                  </li>
-                ),
-              )}
-            </ul>
-          </nav>
-        ))}
-      </div>
-
-      <div className="site-footer-bar">
-        <span>© {new Date().getFullYear()} NAC — No AI Content. MIT licensed.</span>
-        <a href={REPO} target="_blank" rel="noopener noreferrer">
-          <IconGithub size={14} /> GitHub
-        </a>
+        <div className="sw-foot-end">
+          <span>© {new Date().getFullYear()} NAC. MIT licensed.</span>
+          <a href="https://imswarnil.com" target="_blank" rel="noopener noreferrer">
+            Made by Swarnil
+          </a>
+        </div>
       </div>
     </footer>
   );

@@ -2,20 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES, REGIONS } from "@/lib/taxonomy";
-import {
-  IconExternal,
-  IconSearch,
-  IconCompass,
-  IconGlobe,
-  IconScale,
-  IconCheck,
-  IconX,
-  IconArrowRight,
-  IconChevron,
-  IconGrid,
-  IconList,
-} from "../components/icons";
+import { IconExternal, IconSearch, IconX, IconGrid, IconList, IconStamp } from "../components/icons";
 
 type View = "grid" | "list";
 
@@ -29,76 +16,66 @@ export type DirSite = {
   first_seen: string;
 };
 
-function fmt(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short" });
+function since(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", { year: "numeric", month: "short", timeZone: "UTC" });
 }
 
 function parseList(s: string): Set<string> {
   return new Set(s.split(",").map((x) => x.trim()).filter(Boolean));
 }
 
-function facetCounts(values: (string | null)[], defaults: string[]): [string, number][] {
-  const m = new Map<string, number>(defaults.map((d) => [d, 0]));
+/** The values sites use, most used first. Anything chosen stays, so it can be taken off again. */
+function countValues(values: (string | null)[], chosen: Set<string>): [string, number][] {
+  const m = new Map<string, number>(Array.from(chosen, (c) => [c, 0]));
   for (const v of values) if (v) m.set(v, (m.get(v) || 0) + 1);
   return Array.from(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
-/** One checkbox group. Collapsible, because two 17-item lists is a long rail. */
-function Facet({
-  legend,
-  Icon,
+function Tags({
+  title,
   items,
-  selected,
+  chosen,
   onToggle,
 }: {
-  legend: string;
-  Icon: (p: { size?: number }) => JSX.Element;
+  title: string;
   items: [string, number][];
-  selected: Set<string>;
+  chosen: Set<string>;
   onToggle: (value: string) => void;
 }) {
-  const [open, setOpen] = useState(true);
-  const chosen = items.filter(([v]) => selected.has(v)).length;
-
+  if (items.length === 0) return null;
   return (
-    <section className={`facet ${open ? "open" : ""}`}>
-      <button
-        type="button"
-        className="facet-head"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Icon size={15} />
-        <span className="facet-legend">{legend}</span>
-        {chosen > 0 && <span className="facet-badge">{chosen}</span>}
-        <IconChevron size={14} />
-      </button>
-      {open && (
-        <div className="facet-list" role="group" aria-label={legend}>
-          {items.map(([value, n]) => (
-            <label key={value} className={`cbx ${n === 0 ? "empty" : ""}`}>
-              <input
-                type="checkbox"
-                checked={selected.has(value)}
-                onChange={() => onToggle(value)}
-              />
-              <span className="cbx-box" aria-hidden>
-                <IconCheck size={11} />
-              </span>
-              <span className="cbx-label">{value}</span>
-              <span className="cbx-count">{n}</span>
-            </label>
-          ))}
-        </div>
-      )}
-    </section>
+    <div className="nac-tags" role="group" aria-label={title}>
+      <span className="sw-small" aria-hidden>
+        {title}
+      </span>
+      {items.map(([value, n]) => (
+        <button
+          key={value}
+          type="button"
+          className="sw-tag nac-tag"
+          aria-pressed={chosen.has(value)}
+          onClick={() => onToggle(value)}
+        >
+          {value} <span className="sw-num">{n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The first letter of the name. Nothing is asked of another server for it. */
+function Letter({ site: s }: { site: DirSite }) {
+  return (
+    <span className="sw-tile nac-letter" aria-hidden>
+      {(s.title || s.domain).slice(0, 1).toUpperCase()}
+    </span>
   );
 }
 
 /**
- * Browse sidebar: checkbox facets (category, region) + instant search.
- * Checkboxes are OR within a group and AND across groups. Selections are
- * mirrored into the URL (?q=&category=a,b&region=x) so views stay shareable.
+ * Search, two rows of tags, and the sites as a grid or a list. Tags are "or"
+ * within a row and "and" between the rows. What is chosen is kept in the
+ * address (?q=&category=a,b&region=x), so a view can be shared.
  */
 export default function BrowseClient({
   sites,
@@ -115,8 +92,7 @@ export default function BrowseClient({
   const [cats, setCats] = useState<Set<string>>(() => parseList(initialCategories));
   const [regs, setRegs] = useState<Set<string>>(() => parseList(initialRegions));
 
-  // Remembered per-browser, not per-account — a light convenience, not state
-  // that needs to survive anywhere but this device.
+  // Remembered by this browser only.
   const [view, setView] = useState<View>("grid");
   useEffect(() => {
     try {
@@ -131,24 +107,14 @@ export default function BrowseClient({
     } catch {}
   }
 
-  // Show the whole taxonomy, sorted by how many sites actually use it. Empty
-  // categories stay listed (dimmed) rather than vanishing — a sidebar that
-  // reflows every time you tick a box is harder to use than one that doesn't,
-  // and the zeroes are honest information: nobody writes about that yet.
-  const catCounts = useMemo(
-    () => facetCounts(sites.map((s) => s.category), CATEGORIES),
-    [sites],
-  );
-  const regCounts = useMemo(
-    () => facetCounts(sites.map((s) => s.region), REGIONS),
-    [sites],
-  );
+  const catCounts = useMemo(() => countValues(sites.map((s) => s.category), cats), [sites, cats]);
+  const regCounts = useMemo(() => countValues(sites.map((s) => s.region), regs), [sites, regs]);
 
-  function syncUrl(next: { q?: string; cats?: Set<string>; regs?: Set<string> }) {
+  function apply(nq: string, nc: Set<string>, nr: Set<string>) {
+    setQ(nq);
+    setCats(nc);
+    setRegs(nr);
     const p = new URLSearchParams();
-    const nq = next.q ?? q;
-    const nc = next.cats ?? cats;
-    const nr = next.regs ?? regs;
     if (nq) p.set("q", nq);
     if (nc.size) p.set("category", Array.from(nc).join(","));
     if (nr.size) p.set("region", Array.from(nr).join(","));
@@ -156,19 +122,13 @@ export default function BrowseClient({
     window.history.replaceState(null, "", s ? `/browse?${s}` : "/browse");
   }
 
-  function toggleIn(set: Set<string>, value: string): Set<string> {
+  function toggled(set: Set<string>, value: string): Set<string> {
     const next = new Set(set);
-    if (next.has(value)) next.delete(value);
-    else next.add(value);
+    if (!next.delete(value)) next.add(value);
     return next;
   }
 
-  function clearAll() {
-    setQ("");
-    setCats(new Set());
-    setRegs(new Set());
-    syncUrl({ q: "", cats: new Set(), regs: new Set() });
-  }
+  const clearAll = () => apply("", new Set(), new Set());
 
   const needle = q.trim().toLowerCase();
   const filtered = sites.filter(
@@ -176,174 +136,135 @@ export default function BrowseClient({
       (cats.size === 0 || (s.category != null && cats.has(s.category))) &&
       (regs.size === 0 || (s.region != null && regs.has(s.region))) &&
       (!needle ||
-        s.domain.toLowerCase().includes(needle) ||
-        (s.title || "").toLowerCase().includes(needle) ||
-        (s.description || "").toLowerCase().includes(needle) ||
-        (s.author || "").toLowerCase().includes(needle) ||
-        (s.category || "").toLowerCase().includes(needle) ||
-        (s.region || "").toLowerCase().includes(needle)),
+        [s.domain, s.title, s.description, s.author, s.category, s.region].some((v) =>
+          (v || "").toLowerCase().includes(needle),
+        )),
   );
 
   const hasFilters = needle !== "" || cats.size > 0 || regs.size > 0;
 
+  if (sites.length === 0) {
+    return (
+      <div className="sw-empty">
+        <span className="sw-tile sw-tile-lg">
+          <IconStamp />
+        </span>
+        <h2 className="sw-empty-title">No sites yet</h2>
+        <p className="sw-empty-line">
+          A site appears here the first time its badge loads. <Link className="sw-link" href="/badge">Make one</Link> and
+          yours is the first.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="dir-layout">
-      <aside className="dir-side" aria-label="Browse filters">
-        <div className="dir-side-inner">
-          <div className="side-search">
-            <IconSearch size={15} />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                syncUrl({ q: e.target.value });
-              }}
-              placeholder="Search sites…"
-              aria-label="Search human-written sites"
-            />
-          </div>
-
-          <Facet
-            legend="Category"
-            Icon={IconCompass}
-            items={catCounts}
-            selected={cats}
-            onToggle={(v) => {
-              const next = toggleIn(cats, v);
-              setCats(next);
-              syncUrl({ cats: next });
-            }}
+    <section aria-label="The roll" className="sw-stack">
+      <div className="nac-find">
+        <label className="sw-input-with">
+          <IconSearch />
+          <input
+            className="sw-input"
+            type="search"
+            value={q}
+            onChange={(e) => apply(e.target.value, cats, regs)}
+            placeholder="A name, a site, a subject"
+            aria-label="Search the sites"
           />
-
-          <Facet
-            legend="Country / region"
-            Icon={IconGlobe}
-            items={regCounts}
-            selected={regs}
-            onToggle={(v) => {
-              const next = toggleIn(regs, v);
-              setRegs(next);
-              syncUrl({ regs: next });
-            }}
-          />
-
-          {hasFilters && (
-            <button className="side-clear" onClick={clearAll}>
-              <IconX size={14} /> Clear all filters
-            </button>
-          )}
-
-          {/* The rules, where someone browsing is most likely to wonder what
-              being on this list actually claims. */}
-          <div className="side-note">
-            <span className="side-note-head">
-              <IconScale size={15} /> What listing means
-            </span>
-            <p>
-              Every site here <strong>declares</strong> its writing is human. AI may polish a
-              sentence — it may not write the post.
-            </p>
-            <ul className="side-rules">
-              <li>
-                <IconCheck size={13} /> Grammar, rephrasing, translation
-              </li>
-              <li>
-                <IconX size={13} /> Whole posts from a prompt
-              </li>
-            </ul>
-            <p className="side-note-foot">
-              Listings are re-verified — remove the stamp and the site drops off.
-            </p>
-            <Link className="side-note-link" href="/eligibility">
-              Read the full rules <IconArrowRight size={13} />
-            </Link>
-          </div>
-        </div>
-      </aside>
-
-      <div className="dir-main">
-        <div className="dir-toolbar">
-          <p className="dir-count muted" role="status">
-            {filtered.length} of {sites.length} site{sites.length === 1 ? "" : "s"}
-          </p>
-          <div className="view-toggle" role="group" aria-label="Layout">
-            <button
-              type="button"
-              className={view === "grid" ? "on" : undefined}
-              aria-pressed={view === "grid"}
-              onClick={() => changeView("grid")}
-            >
-              <IconGrid size={15} /> Grid
-            </button>
-            <button
-              type="button"
-              className={view === "list" ? "on" : undefined}
-              aria-pressed={view === "list"}
-              onClick={() => changeView("list")}
-            >
-              <IconList size={15} /> List
-            </button>
-          </div>
-        </div>
-
-        {filtered.length === 0 ? (
-          <p className="sec-sub" style={{ textAlign: "left" }}>
-            {sites.length === 0 ? (
-              <>
-                No sites yet. <Link href="/badge">Create your stamp</Link> and you&apos;ll appear
-                here.
-              </>
-            ) : (
-              <>
-                No sites match that filter.{" "}
-                <button className="link-btn" onClick={clearAll}>
-                  Clear filters
-                </button>
-              </>
-            )}
-          </p>
-        ) : (
-          <div className={`dir-grid ${view === "grid" ? "is-grid" : "is-list"}`}>
-            {filtered.map((s, i) => (
-              <a
-                key={s.domain}
-                className="dir-card"
-                href={`https://${s.domain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
-              >
-                <img
-                  className="dir-favi"
-                  src={`https://www.google.com/s2/favicons?domain=${s.domain}&sz=128`}
-                  alt=""
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src =
-                      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2.4 9h19.2'/%3E%3Cpath d='M2.4 15h19.2'/%3E%3Cpath d='M12 2a15.5 15.5 0 0 1 0 20'/%3E%3Cpath d='M12 2a15.5 15.5 0 0 0 0 20'/%3E%3C/svg%3E";
-                  }}
-                />
-                <span className="dir-meta">
-                  <strong>{s.title || s.domain}</strong>
-                  {s.description && <span className="dir-desc muted">{s.description}</span>}
-                  <span className="dir-sub muted">
-                    {[s.title ? s.domain : null, s.author, s.category, s.region]
-                      .filter(Boolean)
-                      .join(" · ") || `since ${fmt(s.first_seen)}`}
-                  </span>
+        </label>
+        <fieldset className="nac-bare">
+          <legend className="sw-sr">Show as</legend>
+          <div className="sw-choice">
+            {(
+              [
+                ["grid", "Grid", IconGrid],
+                ["list", "List", IconList],
+              ] as const
+            ).map(([v, label, Icon]) => (
+              <label key={v}>
+                <input type="radio" name="nac-view" checked={view === v} onChange={() => changeView(v)} />
+                <span>
+                  <Icon className="sw-icon-sm" /> {label}
                 </span>
-                <span className="dir-arrow">
-                  <IconExternal size={16} />
-                </span>
-              </a>
+              </label>
             ))}
           </div>
+        </fieldset>
+      </div>
+
+      <div className="sw-stack sw-stack-2">
+        <Tags title="Subject" items={catCounts} chosen={cats} onToggle={(v) => apply(q, toggled(cats, v), regs)} />
+        <Tags title="Place" items={regCounts} chosen={regs} onToggle={(v) => apply(q, cats, toggled(regs, v))} />
+      </div>
+
+      <div className="sw-cluster sw-between nac-count">
+        <p className="sw-small" role="status">
+          {hasFilters
+            ? `${filtered.length} of ${sites.length} ${sites.length === 1 ? "site" : "sites"}`
+            : `${sites.length} ${sites.length === 1 ? "site" : "sites"}`}
+        </p>
+        {hasFilters && (
+          <button type="button" className="sw-btn sw-btn-quiet sw-btn-sm" onClick={clearAll}>
+            <IconX className="sw-icon-xs" /> Clear the search
+          </button>
         )}
       </div>
-    </div>
+
+      {filtered.length === 0 ? (
+        <div className="sw-empty">
+          <h2 className="sw-empty-title">Nothing matches that</h2>
+          <p className="sw-empty-line">Try fewer words, or take a tag off.</p>
+        </div>
+      ) : view === "grid" ? (
+        <ul className="sw-grid-3 nac-sites">
+          {filtered.map((s) => (
+            <li key={s.domain}>
+              <a className="sw-card nac-site" href={`https://${s.domain}`} target="_blank" rel="noopener noreferrer">
+                <span className="sw-cluster sw-between">
+                  <Letter site={s} />
+                  <IconExternal className="sw-icon-sm" />
+                </span>
+                <span>
+                  <strong className="sw-card-name">{s.title || s.domain}</strong>
+                  {s.description && <span className="sw-card-line">{s.description}</span>}
+                </span>
+                <Notes site={s} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="sw-rows">
+          {filtered.map((s) => (
+            <li key={s.domain}>
+              <a className="sw-row" href={`https://${s.domain}`} target="_blank" rel="noopener noreferrer">
+                <Letter site={s} />
+                <span className="sw-row-text">
+                  <strong className="sw-row-name">{s.title || s.domain}</strong>
+                  {s.description && <span className="sw-row-line">{s.description}</span>}
+                  <Notes site={s} />
+                </span>
+                <span className="sw-row-end">
+                  <IconExternal className="sw-icon-sm" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Small print: where it is, who writes it, about what, from where, since when. */
+function Notes({ site: s }: { site: DirSite }) {
+  return (
+    <span className="sw-row-notes nac-notes">
+      {[s.title && s.domain, s.author, s.category, s.region, `Since ${since(s.first_seen)}`]
+        .filter(Boolean)
+        .map((note, i) => (
+          <span key={i}>{note}</span>
+        ))}
+    </span>
   );
 }
